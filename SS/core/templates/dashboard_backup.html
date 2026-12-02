@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>REG — Security Operations Center</title>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Exo+2:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+
+<style type="text/tailwindcss">
+@theme {
+  --color-bg:    #050b18;
+  --color-panel: #0a1425;
+  --color-card:  #0e1a2e;
+  --color-brd:   #1a2840;
+  --color-brd2:  #243352;
+  --color-tc:    #ef4444;
+  --color-th:    #f97316;
+  --color-tm:    #eab308;
+  --color-tl:    #22c55e;
+  --color-ts:    #3b82f6;
+  --color-t1:    #e8eef8;
+  --color-t2:    #8899bb;
+  --color-t3:    #3d5070;
+  --font-head:   'Rajdhani', sans-serif;
+  --font-body:   'Exo 2', sans-serif;
+  --font-mono:   'Share Tech Mono', monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100vh; width: 100vw; overflow: hidden; background: #050b18; font-family: 'Exo 2', sans-serif; color: #e8eef8; }
+::-webkit-scrollbar { width: 3px; height: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #1a2840; border-radius: 10px; }
+
+.float-panel {
+  background: linear-gradient(145deg, #020a16 0%, #000b1b 100%);
+  border: 2px solid #1a2840;
+  border-radius: 10px;
+  box-shadow: 0 4px 28px rgba(0,0,0,0.75), 0 1px 0 rgba(80,120,255,0.04) inset;
+  padding-left: 2px;
+}
+.float-panel:hover { border-color: #0851e3; }
+
+@keyframes blink       { 0%,100%{opacity:1;} 50%{opacity:.1;} }
+@keyframes blinkRed    { 0%,100%{opacity:1;box-shadow:0 0 8px #ef4444;} 50%{opacity:.2;box-shadow:none;} }
+@keyframes blinkGrn    { 0%,100%{opacity:1;box-shadow:0 0 6px #22c55e;} 50%{opacity:.3;} }
+@keyframes pulseGrn    { 0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.6);} 70%{box-shadow:0 0 0 5px rgba(34,197,94,0);} }
+@keyframes pulseRed    { 0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.7);} 70%{box-shadow:0 0 0 7px rgba(239,68,68,0);} }
+@keyframes alarmBdr    { from{box-shadow:inset 0 0 0 2px rgba(239,68,68,.3),0 0 18px rgba(239,68,68,.2);} to{box-shadow:inset 0 0 0 4px rgba(239,68,68,.95),0 0 36px rgba(239,68,68,.4);} }
+@keyframes fadeIn      { from{opacity:0;transform:translateY(5px);} to{opacity:1;transform:none;} }
+@keyframes scanline    { 0%{transform:translateY(-100%);} 100%{transform:translateY(400px);} }
+@keyframes slideIn     { from{opacity:0;transform:translateX(16px);} to{opacity:1;transform:none;} }
+@keyframes camEnter    { from{opacity:0;transform:scale(.96);} to{opacity:1;transform:scale(1);} }
+
+.blink      { animation: blink 1.1s ease-in-out infinite; }
+.blink-red  { animation: blinkRed .7s ease-in-out infinite; }
+.blink-grn  { animation: blinkGrn 1.2s ease-in-out infinite; }
+.pulse-grn  { animation: pulseGrn 2s ease-in-out infinite; }
+.pulse-red  { animation: pulseRed 1.4s ease-in-out infinite; }
+.anim-in    { animation: fadeIn .25s ease-out forwards; }
+.slide-in   { animation: slideIn .3s ease-out forwards; }
+.cam-enter  { animation: camEnter .35s ease-out forwards; }
+
+.cam-alarm  { animation: alarmBdr .5s ease-in-out infinite alternate; }
+.cam-clear  { border: 1px solid #1a2840; }
+
+.scanline-fx {
+  position:absolute; top:0; left:0; right:0; height:2px;
+  background:linear-gradient(transparent,rgba(56,189,248,.07),transparent);
+  animation:scanline 3.5s linear infinite; pointer-events:none; z-index:2;
+}
+
+.section-title {
+  font-family:'Rajdhani',sans-serif; font-size:9px; font-weight:700;
+  letter-spacing:2px; text-transform:uppercase; color:#3d5070;
+  border-bottom:1px solid #1a2840; padding-bottom:5px; margin-bottom:8px;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.section-title i { color:#5c7396; }
+
+.glass-badge {
+  background:rgba(5,11,24,.88); backdrop-filter:blur(8px);
+  border-radius:5px; border:1px solid rgba(255,255,255,.07);
+  padding:2px 7px; font-family:'Share Tech Mono'; font-size:8px;
+  white-space:nowrap;
+}
+
+.badge-crit { background:rgba(239,68,68,.18);  color:#ef4444; border:1px solid rgba(239,68,68,.45); }
+.badge-high { background:rgba(249,115,22,.18); color:#f97316; border:1px solid rgba(249,115,22,.4); }
+.badge-med  { background:rgba(234,179,8,.16);  color:#eab308; border:1px solid rgba(234,179,8,.4); }
+.badge-low  { background:rgba(34,197,94,.13);  color:#22c55e; border:1px solid rgba(34,197,94,.3); }
+
+.kpi-crit { border-color:rgba(239,68,68,.4);  background:rgba(239,68,68,.07);  box-shadow:0 0 18px rgba(239,68,68,.14); }
+.kpi-high { border-color:rgba(249,115,22,.3); background:rgba(249,115,22,.05); }
+.kpi-warn { border-color:rgba(234,179,8,.3);  background:rgba(234,179,8,.05); }
+.kpi-safe { border-color:rgba(34,197,94,.3);  background:rgba(34,197,94,.05); }
+
+.sensor-ok   { border-color:rgba(34,197,94,.3);  background:rgba(34,197,94,.06); }
+.sensor-trig { border-color:rgba(239,68,68,.5);  background:rgba(239,68,68,.1);  animation:alarmBdr .6s ease alternate infinite; }
+.sensor-high { border-color:rgba(249,115,22,.4); background:rgba(249,115,22,.07); }
+.sensor-off  { border-color:#1a2840; background:rgba(5,11,24,.5); }
+
+.det-row { border-left:2px solid transparent; transition:all .15s; }
+.det-row:hover { background:rgba(26,40,64,.5); border-left-color:#3d5070; }
+.det-row.active { background:rgba(239,68,68,.08); border-left-color:#ef4444; }
+
+.threat-critical { background:rgba(239,68,68,.07);  border-left:3px solid #ef4444; }
+.threat-high     { background:rgba(249,115,22,.07); border-left:3px solid #f97316; }
+.threat-medium   { background:rgba(234,179,8,.06);  border-left:3px solid #eab308; }
+.threat-low      { background:rgba(34,197,94,.05);  border-left:3px solid #22c55e; }
+
+.btn-footer {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:2px; padding:6px 10px; border-radius:7px; cursor:pointer;
+  transition:all .2s; border:1px solid transparent; background:rgba(10,20,37,.8);
+  min-width:52px;
+}
+.btn-footer:hover { background:rgba(20,36,64,.9); border-color:#1a2840; }
+.btn-footer.btn-danger:hover { background:rgba(239,68,68,.1); border-color:rgba(239,68,68,.3); }
+.btn-footer.btn-success:hover { background:rgba(34,197,94,.1); border-color:rgba(34,197,94,.3); }
+.btn-footer.btn-info:hover { background:rgba(59,130,246,.1); border-color:rgba(59,130,246,.3); }
+.btn-footer.btn-warn:hover { background:rgba(249,115,22,.1); border-color:rgba(249,115,22,.3); }
+.btn-footer .btn-ico { font-size:15px; line-height:1; }
+.btn-footer .btn-lbl { font-size:7px; color:#3d5070; font-family:'Share Tech Mono'; letter-spacing:.5px; }
+
+/* Camera status tile in sidebar */
+.cam-status-tile {
+  display:flex; flex-direction:column; justify-content:space-between; gap:6px; padding:8px 7px;
+  border-radius:7px; border:1px solid #1a2840;
+  background:rgba(5,11,24,.6); cursor:pointer; transition:all .15s; min-height:76px;
+}
+.cam-status-tile:hover { border-color:#243352; background:rgba(10,20,37,.7); }
+.cam-status-tile.detecting { border-color:rgba(239,68,68,.4); background:rgba(239,68,68,.06); }
+.cam-status-tile.offline   { opacity:.5; }
+.cam-status-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+.cam-status-top { display:flex; align-items:center; justify-content:space-between; width:100%; }
+.cam-status-icon {
+  width:28px; height:28px; border-radius:8px; display:flex; align-items:center; justify-content:center;
+  background:rgba(20,36,64,.72); border:1px solid #1a2840; color:#8aa1c2; font-size:12px;
+}
+.cam-status-dot { width:8px; height:8px; border-radius:50%; display:inline-block; flex-shrink:0; }
+
+/* Live frame camera cell */
+.live-cam-cell {
+  position:relative; overflow:hidden; background:#000; border-radius:8px;
+  border:1px solid #1a2840;
+}
+.live-cam-cell video,
+.live-cam-cell img {
+  width:100%; height:100%; object-fit:cover; display:block;
+}
+
+/* Cam overlay positions */
+.cam-tl { position:absolute; top:7px; left:7px; display:flex; gap:5px; z-index:4; }
+.cam-br { position:absolute; bottom:7px; left:7px; right:7px; display:flex; justify-content:space-between; align-items:flex-end; z-index:4; }
+.cam-tr { position:absolute; top:7px; right:7px; z-index:4; }
+
+/* No-feed placeholder */
+.no-feed-placeholder {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  height:100%; gap:10px; color:#3d5070;
+}
+
+/* Popup overlay inside right panel */
+.popup-panel {
+  position:absolute; inset:0; background:linear-gradient(145deg,#06101e,#040d1a);
+  border:1px solid #1a2840; border-radius:10px; overflow:hidden; z-index:20;
+  animation:slideIn .25s ease-out;
+}
+
+/* Thumbnail strip */
+.thumb-card {
+  flex:1; border-radius:7px; overflow:hidden; cursor:pointer;
+  border:1px solid #1a2840; border-bottom:3px solid #1a2840;
+  background:#050b18; transition:all .15s; min-width:0;
+}
+.thumb-card:hover { border-color:#243352; }
+.thumb-card.selected { border-color:#ef4444; }
+
+/* Legacy report modal kept hidden; right sidebar popup is the active report UI */
+#report-modal { display:none !important; }
+
+/* Pir dot */
+.pir-dot { width:6px; height:6px; border-radius:50%; }
+
+/* Threat bar */
+.threat-bar { height:4px; border-radius:2px; transition:width .5s ease; }
+
+/* Icon btn */
+.icon-btn {
+  display:flex; align-items:center; justify-content:center;
+  width:26px; height:26px; border-radius:5px; cursor:pointer;
+  background:rgba(20,36,64,.6); border:1px solid #1a2840;
+  transition:all .15s; font-size:12px; color:#8899bb;
+}
+.icon-btn:hover { background:rgba(239,68,68,.1); border-color:rgba(239,68,68,.4); color:#ef4444; }
+
+/* Mini map iframe */
+#map-frame { width:100%; height:100%; border:none; filter:brightness(.55) saturate(.4); }
+
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     SHELL: topbar | body | footer
+════════════════════════════════════════════ -->
+<div style="display:grid;grid-template-rows:54px 1fr 60px;height:100vh;width:100vw;">
+
+<!-- ══ TOPBAR ══ -->
+<div class="flex items-center justify-between px-3 gap-3 flex-shrink-0"
+     style="background:linear-gradient(90deg,#04080f,#050c1a);border-bottom:1px solid #1a2840;box-shadow:0 2px 18px rgba(0,0,0,.65);">
+
+  <!-- Brand -->
+  <div class="flex items-center gap-2.5 flex-shrink-0">
+    <div class="flex items-center justify-center rounded-lg font-head font-black text-white flex-shrink-0"
+         style="width:38px;height:38px;background:linear-gradient(135deg,#e02222,#9a0007);font-size:13px;letter-spacing:1px;box-shadow:0 0 18px rgba(224,34,34,.4);">REG</div>
+    <div>
+      <div class="font-head font-bold" style="font-size:14px;letter-spacing:2px;color:#e8eef8;">RWANDA ENERGY GROUP</div>
+      <div style="font-size:7.5px;letter-spacing:1.5px;color:#3d5070;font-family:'Share Tech Mono';">POWER INFRASTRUCTURE · SECURITY OPERATIONS CENTER</div>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="flex gap-1.5 flex-1 justify-center">
+    <div class="float-panel kpi-safe flex flex-col items-center justify-center px-3" style="height:40px;min-width:76px;border-radius:7px;">
+      <span style="font-size:7px;color:#3d5070;font-family:'Share Tech Mono';letter-spacing:1px;">TOTAL</span>
+      <span class="font-head font-black" style="font-size:20px;line-height:1;color:#22c55e;" id="kpi-tot">0</span>
+    </div>
+    <div class="float-panel kpi-crit flex flex-col items-center justify-center px-3" style="height:40px;min-width:76px;border-radius:7px;">
+      <span style="font-size:7px;color:#3d5070;font-family:'Share Tech Mono';letter-spacing:1px;">CRITICAL</span>
+      <span class="font-head font-black" style="font-size:20px;line-height:1;color:#ef4444;" id="kpi-crit">0</span>
+    </div>
+    <div class="float-panel kpi-high flex flex-col items-center justify-center px-3" style="height:40px;min-width:76px;border-radius:7px;">
+      <span style="font-size:7px;color:#3d5070;font-family:'Share Tech Mono';letter-spacing:1px;">HIGH</span>
+      <span class="font-head font-black" style="font-size:20px;line-height:1;color:#f97316;" id="kpi-high">0</span>
+    </div>
+    <div class="float-panel kpi-warn flex flex-col items-center justify-center px-3" style="height:40px;min-width:76px;border-radius:7px;">
+      <span style="font-size:7px;color:#3d5070;font-family:'Share Tech Mono';letter-spacing:1px;">PERSONS</span>
+      <span class="font-head font-black" style="font-size:20px;line-height:1;color:#eab308;" id="kpi-per">0</span>
+    </div>
+    <div class="float-panel flex flex-col items-center justify-center px-3" style="height:40px;min-width:76px;border-radius:7px;border-color:#243352;">
+      <span style="font-size:7px;color:#3d5070;font-family:'Share Tech Mono';letter-spacing:1px;">VANDALISM</span>
+      <span class="font-head font-black" style="font-size:20px;line-height:1;color:#60a5fa;" id="kpi-vnd">0</span>
+    </div>
+  </div>
+
+  <!-- Clock -->
+  <div class="flex items-center gap-3 flex-shrink-0 float-panel px-3" style="height:40px;border-radius:7px;">
+    <div class="flex items-center gap-1.5 rounded px-2 py-0.5" style="background:rgba(224,34,34,.12);border:1px solid rgba(224,34,34,.35);">
+      <div class="blink-red" style="width:5px;height:5px;border-radius:50%;background:#ef4444;"></div>
+      <span class="font-head font-bold" style="font-size:8px;color:#ef4444;letter-spacing:2px;">LIVE</span>
+    </div>
+    <div class="font-mono" style="font-size:17px;letter-spacing:3px;color:#e8eef8;" id="clock">00:00:00</div>
+    <div class="font-mono" style="font-size:7px;color:#3d5070;" id="clock-date">—</div>
+  </div>
+</div>
+
+<!-- ══ BODY ══ -->
+<div style="display:grid;grid-template-columns:25% 50% 25%;height:100%;overflow:hidden;gap:6px;padding:6px;">
+
+<!-- ════ LEFT SIDEBAR 25% ════ -->
+<div class="flex flex-col gap-2 overflow-hidden">
+
+  <!-- HARDWARE SENSORS -->
+  <div class="float-panel p-2.5 flex-shrink-0 text-center" style="background: #010414;">
+    <div class="section-title" style="display:flex;align-items:center;justify-content:space-between; ">
+      <span class="flex items-center gap-1.5" style="font-size:14px; "><i class="fa-solid fa-microchip"></i><span>Hardware Sensors</span></span>
+      <span class="flex items-center gap-1" id="node-badge">
+        <span style="width:6px;height:6px;border-radius:50%;background:#3d5070;display:inline-block;" id="node-led"></span>
+        <span style="font-family:'Share Tech Mono';font-size:8px;" id="node-txt">OFFLINE</span>
+      </span>
+    </div>
+
+    <div style="font-size:12.5px;font-family:'Share Tech Mono';letter-spacing:2px;margin-bottom:5px; color:gray; font-weight: bold;">PIR MOTION (5)</div>
+    <div class="grid gap-1 mb-2 h-23 w-85 gap-4 text-center border-2  border-slate-800" style="grid-template-columns:repeat(5,1fr); padding:10px;" id="pir-grid"></div>
+
+    <div style="font-size:12.5px;font-family:'Share Tech Mono';letter-spacing:1px;margin-bottom:5px;color:gray; font-weight: bold;">VIBRATION (4)</div>
+    <div class="grid gap-1 mb-2 h-23 w-95 gap-4 text-center border-2  border-slate-800" style="grid-template-columns:repeat(5,1fr); padding:10px;" id="vib-grid"></div>
+  </div>
+
+  <!-- CAMERA STATUS (compact tiles — status only) -->
+  <div class="float-panel p-2.5 flex-shrink-0" style="background: #010414;">
+    <div class="section-title" style="color:gray; font-weight: bold;font-size:12px"><span class="flex items-center gap-1.5"><i class="fa-solid fa-video"></i><span>Camera Status</span></span></div>
+    <div class="cam-status-grid" id="cam-status-list">
+      <!-- rendered by JS -->
+    </div>
+  </div>
+
+  <!-- THREAT DISTRIBUTION -->
+  <div class="hidden float-panel p-2.5 flex-shrink-0">
+    <div class="section-title"><span class="flex items-center gap-1.5"><i class="fa-solid fa-shield-halved"></i><span>Threat Distribution</span></span></div>
+    <div class="flex flex-col gap-1.5">
+      <div class="flex items-center gap-2">
+        <span style="font-size:8px;color:#ef4444;font-family:'Share Tech Mono';width:46px;">CRITICAL</span>
+        <div style="flex:1;background:#091120;border-radius:3px;height:5px;overflow:hidden;"><div class="threat-bar" style="background:linear-gradient(90deg,#ef4444,#b91c1c);" id="bar-crit"></div></div>
+        <span style="font-size:8px;color:#ef4444;font-family:'Share Tech Mono';width:16px;text-align:right;" id="bar-crit-n">0</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span style="font-size:8px;color:#f97316;font-family:'Share Tech Mono';width:46px;">HIGH</span>
+        <div style="flex:1;background:#091120;border-radius:3px;height:5px;overflow:hidden;"><div class="threat-bar" style="background:linear-gradient(90deg,#f97316,#c2410c);" id="bar-high"></div></div>
+        <span style="font-size:8px;color:#f97316;font-family:'Share Tech Mono';width:16px;text-align:right;" id="bar-high-n">0</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span style="font-size:8px;color:#eab308;font-family:'Share Tech Mono';width:46px;">MEDIUM</span>
+        <div style="flex:1;background:#091120;border-radius:3px;height:5px;overflow:hidden;"><div class="threat-bar" style="background:linear-gradient(90deg,#eab308,#a16207);" id="bar-med"></div></div>
+        <span style="font-size:8px;color:#eab308;font-family:'Share Tech Mono';width:16px;text-align:right;" id="bar-med-n">0</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span style="font-size:8px;color:#22c55e;font-family:'Share Tech Mono';width:46px;">LOW</span>
+        <div style="flex:1;background:#091120;border-radius:3px;height:5px;overflow:hidden;"><div class="threat-bar" style="background:linear-gradient(90deg,#22c55e,#15803d);" id="bar-low"></div></div>
+        <span style="font-size:8px;color:#22c55e;font-family:'Share Tech Mono';width:16px;text-align:right;" id="bar-low-n">0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DETECTION HISTORY -->
+  <div class="float-panel flex flex-col" style="flex:1;min-height:0; height:100px; background: #010414;">
+    <div class="px-2.5 pt-2.5 pb-1.5 flex-shrink-0">
+      <div class="section-title mb-1">
+        <span class="flex items-center gap-1.5"><i class="fa-solid fa-clock-rotate-left"></i><span>Detection History</span></span>
+        <span class="font-head font-bold" style="font-size:13px;color:#ef4444;" id="dh-ct">0</span>
+      </div>
+      <input type="text" id="q-s" placeholder="Search…"
+        class="w-full rounded px-2 py-1 mb-1 outline-none"
+        style="background:#091120;border:1px solid #1a2840;font-size:9px;color:#8899bb;font-family:'Exo 2';"
+        oninput="renderList()" onfocus="this.style.borderColor='rgba(239,68,68,.4)'" onblur="this.style.borderColor='#1a2840'"/>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+        <select id="q-thr" onchange="renderList()" class="rounded px-1.5 py-1 outline-none" style="background:#091120;border:1px solid #1a2840;font-size:8px;color:#8899bb;font-family:'Exo 2';">
+          <option value="">All Levels</option>
+          <option value="critical">Critical</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+        <select id="q-cat" onchange="renderList()" class="rounded px-1.5 py-1 outline-none" style="background:#091120;border:1px solid #1a2840;font-size:8px;color:#8899bb;font-family:'Exo 2';">
+          <option value="">All Types</option>
+          <option value="person">Person</option>
+          <option value="vehicle">Vehicle</option>
+          <option value="sensor">Sensor</option>
+        </select>
+      </div>
+    </div>
+    <div class="overflow-y-auto flex-1" id="dh-list" style="scrollbar-width:thin;">
+      <div style="color:cray;font-size:12px;text-align:center;padding:20px 0;font-family:'Share Tech Mono';">Awaiting detections…</div>
+    </div>
+  </div>
+
+</div>
+<!-- ════ /LEFT ════ -->
+
+<!-- ════ CENTER 50% ════ -->
+<div class="flex flex-col gap-2 overflow-hidden">
+
+  <!-- LIVE SURVEILLANCE FRAME — dynamic camera grid -->
+  <div class="float-panel flex-1 flex flex-col overflow-hidden" style="min-height:0;">
+    <div class="flex items-center justify-between px-3 py-1.5 flex-shrink-0" style="border-bottom:1px solid #1a2840;">
+      <div class="flex items-center gap-2">
+        <div class="blink-red" style="width:7px;height:7px;border-radius:50%;background:#ef4444;"></div>
+        <span class="font-head font-bold" style="font-size:10px;letter-spacing:2px;color:#e8eef8;">LIVE INCIDENT FEEDS</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="glass-badge" id="active-feed-lbl" style="color:#22c55e;">0 DETECTING</span>
+        <button onclick="toggleLayout()" class="icon-btn" title="Toggle layout"><i class="fa-solid fa-table-cells-large"></i></button>
+      </div>
+    </div>
+
+    <!-- Dynamic camera grid container -->
+    <div class="flex-1 p-2 overflow-hidden" style="min-height:0;" id="live-frame-wrap">
+      <!-- No incidents placeholder -->
+      <div class="no-feed-placeholder h-full" id="no-feed-msg">
+        <div style="font-size:42px;opacity:.14;"><i class="fa-solid fa-video"></i></div>
+        <div id="no-feed-title" style="font-family:'Share Tech Mono';font-size:11px;letter-spacing:1.5px;color:#3d5070;">BACKEND OFFLINE</div>
+        <div id="no-feed-detail" style="font-size:9px;color:#243352;font-family:'Share Tech Mono';margin-top:4px;">Start Django with `python manage.py runserver` to load live detections</div>
+      </div>
+      <!-- Camera grid rendered by JS -->
+      <div class="grid gap-2 h-full" id="live-cam-grid" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- RECENT 5 DETECTIONS STRIP (with images) -->
+  <div class="float-panel p-2 flex-shrink-0">
+    <div class="flex items-center gap-2 mb-1.5">
+      <span class="section-title mb-0" style="border:none;padding:0;">Latest 5 Detections</span>
+      <span style="font-size:7.5px;color:#3d5070;font-family:'Share Tech Mono';">Click to inspect →</span>
+    </div>
+    <div class="flex gap-1.5" id="recent-strip">
+      <div style="flex:1;text-align:center;color:#3d5070;font-size:8.5px;font-family:'Share Tech Mono';padding:8px 0;">No detections yet</div>
+    </div>
+  </div>
+
+</div>
+<!-- ════ /CENTER ════ -->
+
+<!-- ════ RIGHT 25% ════ -->
+<div class="flex flex-col gap-2 overflow-hidden" style="position:relative; background: #010414;">
+<div id="right-main" class="flex flex-col gap-2 h-full overflow-y-auto" style="scrollbar-width:thin;">
+
+  <!-- GPS MAP -->
+  <div class="float-panel p-2.5 flex-shrink-0 h-[150px]" style="background: #010414;">
+    <div class="section-title"><span class="flex items-center gap-1.5"><i class="fa-solid fa-location-dot"></i><span>GPS Coordinates</span></span></div>
+    <div class="flex flex-cols-2 justify-center items-start gap-2">
+      <div class="flex-1">
+        <div class="font-mono mb-0.5" style="font-size:10px;color:#e8eef8;" id="gps-lat">Lat: —</div>
+        <div class="font-mono mb-0.5" style="font-size:10px;color:#e8eef8;" id="gps-lon">Lon: —</div>
+        <div class="font-mono mb-1" style="font-size:9px;color:#3d5070;" id="gps-site">Site: —</div>
+        <a href="#" id="gps-link" target="_blank" style="font-size:9px;color:#60a5fa;" class="hover:underline">Open in Maps ↗</a>
+      </div>
+      <div style="width:200px;height:100px;border-radius:7px;overflow:hidden;border:1px solid #1a2840;flex-shrink:0; marin-left:10px;">
+        <iframe id="map-iframe"
+      src="https://www.openstreetmap.org/export/embed.html?bbox=30.0519%2C-1.9541%2C30.0719%2C-1.9341&layer=mapnik"
+      loading="lazy" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- DETECTION DETAILS -->
+  <div class="float-panel p-2.5 flex-shrink-0" style="background: #010414;">
+    <div class="section-title"><span class="flex items-center gap-1.5"><i class="fa-solid fa-clipboard-list"></i><span>Detection Details</span></span></div>
+    <div style="display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:9.5px;">
+      <span style="color:#3d5070;">Report ID</span>   <span class="font-mono" style="color:#8899bb;" id="dd-id">—</span>
+      <span style="color:#3d5070;">Object</span>      <span class="font-mono" style="color:#8899bb;" id="dd-obj">—</span>
+      <span style="color:#3d5070;">Activity</span>    <span class="font-mono" style="color:#8899bb;" id="dd-act">—</span>
+      <span style="color:#3d5070;">Confidence</span>  <span class="font-mono" style="color:#8899bb;" id="dd-conf">—</span>
+      <span style="color:#3d5070;">Time</span>        <span class="font-mono" style="color:#8899bb;" id="dd-time">—</span>
+      <span style="color:#3d5070;">Threat</span>      <span class="font-head font-bold" id="dd-thr">—</span>
+      <span style="color:#3d5070;">Persons</span>     <span class="font-mono" style="color:#8899bb;" id="dd-per">—</span>
+      <span style="color:#3d5070;">PIR</span>         <span class="font-mono" id="dd-pir">—</span>
+      <span style="color:#3d5070;">Vibration</span>   <span class="font-mono" id="dd-vib">—</span>
+    </div>
+  </div>
+
+  <!-- THREAT ASSESSMENT -->
+  <div class="float-panel p-2.5 flex-shrink-0">
+    <div class="section-title"><span class="flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation"></i><span>Threat Assessment</span></span></div>
+    <div id="r-threat">
+      <div class="rounded-lg p-2.5 flex items-start gap-2 threat-low" style="border-radius:7px;">
+        <span style="font-size:18px;flex-shrink:0;color:#60a5fa;"><i class="fa-solid fa-shield-halved"></i></span>
+        <div style="color:#3d5070;font-size:10px;line-height:1.5;">Select an event to view threat assessment.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REPORT WORKSPACE -->
+  <div class="float-panel p-2.5 flex-shrink-0">
+    <div class="section-title">
+      <span class="flex items-center gap-1.5"><i class="fa-solid fa-file-shield"></i><span>Report Workspace</span></span>
+      <span style="font-size:8px;color:#3d5070;font-family:'Share Tech Mono';" id="fua-ctx"></span>
+    </div>
+    <div class="rounded-lg p-2.5" style="background:#050b18;border:1px solid #1a2840;">
+      <div style="font-size:9px;color:#8899bb;line-height:1.6;margin-bottom:10px;">
+        Use the footer action buttons to log what was done for the selected incident, then open the report panel here to review the updated report.
+      </div>
+      <button onclick="openReportSelector()" class="w-full rounded-lg px-2.5 py-2 flex items-center justify-center gap-2" style="background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.28);color:#60a5fa;">
+        <i class="fa-solid fa-file-lines"></i>
+        <span class="font-head font-semibold" style="font-size:11px;letter-spacing:.8px;">Open Report Panel</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ACTION LOG for selected event -->
+  <div class="float-panel p-2.5 flex-shrink-0" id="action-log-panel" style="display:none;">
+    <div class="section-title"><span class="flex items-center gap-1.5"><i class="fa-solid fa-list-check"></i><span>Actions Taken</span></span></div>
+    <div id="action-log-list" style="font-size:9px;color:#8899bb;"></div>
+  </div>
+
+</div>
+
+<!-- ACTION POPUP (stays inside right panel) -->
+<div id="action-popup" style="display:none;position:absolute;inset:0;z-index:20;">
+  <div class="popup-panel p-4" style="height:100%;overflow-y:auto;">
+    <div class="flex items-center justify-between mb-3">
+      <div class="flex items-center gap-2">
+        <span id="ap-ico" style="font-size:18px;"><i class="fa-solid fa-circle-check"></i></span>
+        <span class="font-head font-bold" style="font-size:14px;color:#e8eef8;" id="ap-title">Confirm</span>
+      </div>
+      <button onclick="closeActionPopup()" class="icon-btn"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="rounded-lg p-2.5 mb-3" style="background:#050b18;border:1px solid #1a2840;">
+      <div style="font-size:8px;color:#3d5070;font-family:'Share Tech Mono';letter-spacing:1px;margin-bottom:5px;">INCIDENT</div>
+      <div style="font-size:10px;color:#8899bb;line-height:1.5;" id="ap-incident">—</div>
+    </div>
+    <div style="font-size:11px;color:#8899bb;line-height:1.5;margin-bottom:12px;" id="ap-desc">—</div>
+    <textarea id="ap-note" rows="3" placeholder="Add note (optional)…" style="width:100%;background:#050b18;border:1px solid #1a2840;border-radius:7px;padding:7px;font-size:9px;color:#8899bb;font-family:'Exo 2';outline:none;resize:none;margin-bottom:10px;" onfocus="this.style.borderColor='rgba(239,68,68,.4)'" onblur="this.style.borderColor='#1a2840'"></textarea>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+      <button id="ap-confirm" onclick="confirmAction()" class="rounded-xl py-2 font-head font-bold tracking-wider text-white" style="font-size:11px;letter-spacing:1px;background:#22c55e;border:none;cursor:pointer;">Confirm</button>
+      <button onclick="closeActionPopup()" class="rounded-xl py-2 font-head font-bold tracking-wider" style="font-size:11px;letter-spacing:1px;background:#0a1425;border:1px solid #1a2840;color:#8899bb;cursor:pointer;">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="report-popup" style="display:none;position:absolute;inset:0;z-index:19;">
+  <div class="popup-panel" style="height:100%;overflow-y:auto;">
+    <div id="report-selector-view">
+      <div class="flex items-center justify-between px-4 py-3" style="background:linear-gradient(90deg,#9a0007,#e02222);">
+        <div>
+          <div class="font-head font-bold text-white flex items-center gap-2" style="font-size:15px;letter-spacing:1px;"><i class="fa-solid fa-file-lines"></i><span>Generate Report</span></div>
+          <div style="font-size:9px;color:rgba(255,255,255,.75);font-family:'Share Tech Mono';margin-top:2px;">Generate incident reports from the right sidebar.</div>
+        </div>
+        <button onclick="closeReportModal()" class="icon-btn" style="background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.2);color:#fff;"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-4">
+        <div style="font-size:10px;color:#8899bb;margin-bottom:14px;line-height:1.6;">
+          Select a reporting range. Actions confirmed from the footer will appear inside the incident entry of this report.
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button onclick="generateReport('day')" class="rounded-xl py-3 font-head font-bold transition-all hover:brightness-110" style="background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.35);color:#60a5fa;font-size:11px;letter-spacing:1px;cursor:pointer;">
+            <i class="fa-solid fa-calendar-day" style="display:block;font-size:14px;margin-bottom:5px;"></i>
+            TODAY
+          </button>
+          <button onclick="generateReport('week')" class="rounded-xl py-3 font-head font-bold transition-all hover:brightness-110" style="background:rgba(234,179,8,.1);border:1px solid rgba(234,179,8,.3);color:#eab308;font-size:11px;letter-spacing:1px;cursor:pointer;">
+            <i class="fa-solid fa-calendar-week" style="display:block;font-size:14px;margin-bottom:5px;"></i>
+            THIS WEEK
+          </button>
+          <button onclick="generateReport('month')" class="rounded-xl py-3 font-head font-bold transition-all hover:brightness-110" style="background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.3);color:#f97316;font-size:11px;letter-spacing:1px;cursor:pointer;">
+            <i class="fa-solid fa-calendar-days" style="display:block;font-size:14px;margin-bottom:5px;"></i>
+            THIS MONTH
+          </button>
+          <button onclick="generateReport('year')" class="rounded-xl py-3 font-head font-bold transition-all hover:brightness-110" style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#ef4444;font-size:11px;letter-spacing:1px;cursor:pointer;">
+            <i class="fa-solid fa-chart-line" style="display:block;font-size:14px;margin-bottom:5px;"></i>
+            THIS YEAR
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="report-content-view" style="display:none;">
+      <div class="flex items-center justify-between px-4 py-3" style="background:linear-gradient(90deg,#9a0007,#e02222);">
+        <span class="font-head font-bold text-white" style="font-size:14px;letter-spacing:1px;" id="rm-title">INCIDENT REPORT</span>
+        <div class="flex gap-2">
+          <button onclick="showReportSelector()" class="icon-btn" style="background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.2);color:#fff;"><i class="fa-solid fa-arrow-left"></i></button>
+          <button onclick="closeReportModal()" class="icon-btn" style="background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.2);color:#fff;"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+      <div id="rm-body" class="p-4" style="font-size:11px;"></div>
+    </div>
+  </div>
+</div>
+
+</div>
+<!-- ════ /RIGHT ════ -->
+
+</div>
+<!-- ══ /BODY ══ -->
+
+<!-- ══ FOOTER BAR ══ -->
+
+
+<div class="flex items-center justify-between px-3 gap-1 flex-shrink-0 w-full ml-auto"
+     style="background:#010414;border-top:1px solid #1a2840;box-shadow:0 -3px 20px rgba(0,0,0,.6);">
+
+  <div class="flex items-center gap-1">
+    <button class="btn-footer"><i class="fa-solid fa-video btn-ico"></i><span class="btn-lbl">CAMERAS</span></button>
+    <button class="btn-footer"><i class="fa-solid fa-person-walking btn-ico"></i><span class="btn-lbl">PIR CFG</span></button>
+    <button class="btn-footer"><i class="fa-solid fa-wave-square btn-ico"></i><span class="btn-lbl">VIBRATION</span></button>
+    <button class="btn-footer"><i class="fa-solid fa-bell btn-ico"></i><span class="btn-lbl">ALERTS</span></button>
+    <button class="btn-footer"><i class="fa-solid fa-users btn-ico"></i><span class="btn-lbl">USERS</span></button>
+    <button class="btn-footer"><i class="fa-solid fa-sliders btn-ico"></i><span class="btn-lbl">SETTINGS</span></button>
+    <button class="btn-footer"><i class="fa-solid fa-clipboard-list btn-ico"></i><span class="btn-lbl">LOGS</span></button>
+  </div>
+
+  <div class="flex items-center gap-2">
+    <div class="font-mono" style="font-size:8px;color:#3d5070;">REG-SOC v3.0</div>
+    <div class="flex items-center gap-1 rounded px-2 py-0.5" id="sys-status-pill" style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);">
+      <span id="sys-status-dot" style="width:4px;height:4px;border-radius:50%;background:#ef4444;display:inline-block;"></span>
+      <span id="sys-status-label" style="font-size:7px;color:#ef4444;font-family:'Share Tech Mono';">BACKEND OFFLINE</span>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-1">
+    <button class="btn-footer btn-info" onclick="openReportSelector()"><i class="fa-solid fa-file-lines btn-ico"></i><span class="btn-lbl">REPORT</span></button>
+    <button class="btn-footer btn-info" onclick="exportJSON()"><i class="fa-solid fa-file-export btn-ico"></i><span class="btn-lbl">EXPORT</span></button>
+    <button class="btn-footer btn-info" onclick="dlImg()"><i class="fa-solid fa-download btn-ico"></i><span class="btn-lbl">DOWNLOAD</span></button>
+    <button class="btn-footer" onclick="toggleLayout()"><i class="fa-solid fa-table-cells-large btn-ico"></i><span class="btn-lbl">LAYOUT</span></button>
+    <button class="btn-footer btn-danger" onclick="clearAll()"><i class="fa-solid fa-trash btn-ico"></i><span class="btn-lbl">CLEAR</span></button>
+    <button class="btn-footer btn-success" onclick="openActionPopup('resolve')"><i class="fa-solid fa-circle-check btn-ico" style="color:#22c55e;"></i><span class="btn-lbl">RESOLVE</span></button>
+    <button class="btn-footer btn-info" onclick="openActionPopup('followup')"><i class="fa-solid fa-binoculars btn-ico" style="color:#60a5fa;"></i><span class="btn-lbl">FOLLOW</span></button>
+    <button class="btn-footer btn-warn" onclick="openActionPopup('cancel')"><i class="fa-solid fa-ban btn-ico" style="color:#f97316;"></i><span class="btn-lbl">FALSE</span></button>
+    <button class="btn-footer btn-danger" onclick="openActionPopup('dispatch')"><i class="fa-solid fa-shield btn-ico" style="color:#ef4444;"></i><span class="btn-lbl">DISPATCH</span></button>
+  </div>
+</div>
+
+
+</div>
+<!-- ══ /SHELL ══ -->
+
+<!-- ═══════════════════════════════════════════
+     REPORT MODAL (full-screen, printable)
+════════════════════════════════════════════ -->
+<div id="report-modal">
+  <div style="max-width:860px;margin:0 auto;background:#06101e;border:1px solid #1a2840;border-radius:12px;overflow:hidden;">
+
+    <!-- Report selector header -->
+    <div id="report-selector-view">
+      <div class="flex items-center justify-between px-5 py-4" style="background:linear-gradient(90deg,#9a0007,#e02222);">
+        <div>
+          <div class="font-head font-bold text-white" style="font-size:18px;letter-spacing:1px;">📄 GENERATE INCIDENT REPORT</div>
+          <div style="font-size:10px;color:rgba(255,255,255,.7);font-family:'Share Tech Mono';margin-top:2px;">Select time range for the report</div>
+        </div>
+        <button onclick="closeReportModal()" class="icon-btn no-print" style="background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.2);color:#fff;">✕</button>
+      </div>
+      <div class="p-5">
+        <div style="font-size:12px;color:#8899bb;margin-bottom:16px;line-height:1.6;">
+          Choose the reporting period. The report will include all incidents, sensor data, images, and actions taken for the selected range — organized by site.
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px;">
+          <button onclick="generateReport('day')" class="rounded-xl py-4 font-head font-bold transition-all hover:brightness-110" style="background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.35);color:#60a5fa;font-size:13px;letter-spacing:1px;cursor:pointer;">
+            📅<br/><span style="font-size:11px;">TODAY</span><br/><span style="font-size:8px;color:#3d5070;font-family:'Share Tech Mono';">Last 24 hours</span>
+          </button>
+          <button onclick="generateReport('week')" class="rounded-xl py-4 font-head font-bold transition-all hover:brightness-110" style="background:rgba(234,179,8,.1);border:1px solid rgba(234,179,8,.3);color:#eab308;font-size:13px;letter-spacing:1px;cursor:pointer;">
+            📆<br/><span style="font-size:11px;">THIS WEEK</span><br/><span style="font-size:8px;color:#3d5070;font-family:'Share Tech Mono';">Last 7 days</span>
+          </button>
+          <button onclick="generateReport('month')" class="rounded-xl py-4 font-head font-bold transition-all hover:brightness-110" style="background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.3);color:#f97316;font-size:13px;letter-spacing:1px;cursor:pointer;">
+            📊<br/><span style="font-size:11px;">THIS MONTH</span><br/><span style="font-size:8px;color:#3d5070;font-family:'Share Tech Mono';">Last 30 days</span>
+          </button>
+          <button onclick="generateReport('year')" class="rounded-xl py-4 font-head font-bold transition-all hover:brightness-110" style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#ef4444;font-size:13px;letter-spacing:1px;cursor:pointer;">
+            📈<br/><span style="font-size:11px;">THIS YEAR</span><br/><span style="font-size:8px;color:#3d5070;font-family:'Share Tech Mono';">Last 365 days</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Generated report view -->
+    <div id="report-content-view" style="display:none;">
+      <div class="flex items-center justify-between px-5 py-3 no-print" style="background:linear-gradient(90deg,#9a0007,#e02222);">
+        <span class="font-head font-bold text-white" style="font-size:16px;letter-spacing:1px;" id="rm-title">INCIDENT REPORT</span>
+        <div class="flex gap-2">
+          <button onclick="showReportSelector()" class="icon-btn no-print" style="background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.2);color:#fff;">←</button>
+          <button onclick="window.print()" class="no-print" id="rm-print-btn" style="background:#fff;border:none;color:#1a0000;border-radius:7px;padding:4px 14px;font-family:'Rajdhani';font-weight:700;font-size:11px;letter-spacing:1px;cursor:pointer;">🖨 PRINT / PDF</button>
+          <button onclick="closeReportModal()" class="icon-btn no-print" style="background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.2);color:#fff;">✕</button>
+        </div>
+      </div>
+      <div id="rm-body" class="p-5" style="font-size:11px;"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" style="position:fixed;bottom:68px;right:14px;background:#0e1a2e;border:1px solid #1a2840;border-radius:9px;padding:9px 14px;font-size:10px;line-height:1.5;max-width:280px;z-index:200;transform:translateY(50px);opacity:0;transition:all .3s;font-family:'Exo 2';color:#e8eef8;box-shadow:0 4px 22px rgba(0,0,0,.6);"></div>
+
+<!-- ═══════════════════════════════════════════ SCRIPT ════════════════════════════════════════════ -->
+<script>
+/* ═══════════ STATE ═══════════ */
+let events      = [];
+let cameras     = [];
+let sensorSnapshot = {};
+let detectorMeta = { available: false, error: '' };
+let backendOnline = false;
+let backendFailureCount = 0;
+let selIdx      = 0;
+let pendingAction = '';
+let activeReportRange = '';
+let layoutMode  = 0;   // 0=auto 1=focused-left 2=focused-right
+let focusedCameraId = '';
+
+const OFFLINE_CAMERAS = [
+  { camera_id:1,      label:'Camera 1',   slot:1, source:'', preview_source:'', state:'offline', threat:'low', is_live:false, is_stream:false, has_detection:false, badge:'NO SIGNAL', status_label:'OFFLINE', connection_label:'OFFLINE', report_id:'', overlay:null },
+  { camera_id:2,      label:'Camera 2',   slot:2, source:'', preview_source:'', state:'offline', threat:'low', is_live:false, is_stream:false, has_detection:false, badge:'NO SIGNAL', status_label:'OFFLINE', connection_label:'OFFLINE', report_id:'', overlay:null },
+  { camera_id:3,      label:'Camera 3',   slot:3, source:'', preview_source:'', state:'offline', threat:'low', is_live:false, is_stream:false, has_detection:false, badge:'NO SIGNAL', status_label:'OFFLINE', connection_label:'OFFLINE', report_id:'', overlay:null },
+  { camera_id:4,      label:'Camera 4',   slot:4, source:'', preview_source:'', state:'offline', threat:'low', is_live:false, is_stream:false, has_detection:false, badge:'NO SIGNAL', status_label:'OFFLINE', connection_label:'OFFLINE', report_id:'', overlay:null },
+  { camera_id:'live', label:'Live Camera',slot:5, source:'', preview_source:'', state:'offline', threat:'low', is_live:false, is_stream:false, has_detection:false, badge:'NO SIGNAL', status_label:'OFFLINE', connection_label:'OFFLINE', report_id:'', overlay:null },
+];
+
+const EMPTY_SENSOR_SNAPSHOT = {
+  connected:false,
+  status_text:'OFFLINE',
+  sound:0,
+  sound_state:'normal',
+  pir_nodes:Array.from({length:5}, (_, i) => ({ label:`PIR-${i+1}`, state:'offline' })),
+  vibration_nodes:Array.from({length:4}, (_, i) => ({ label:`VIB-${i+1}`, state:'offline' })),
+  raw:{ pir:0, vib:0, sound:0, connected:false },
+};
+
+const EMPTY_DETECTOR_META = { available:false, error:'' };
+
+/* ═══════════ HELPERS ═══════════ */
+const ICONS = {
+  person:'fa-person-walking',
+  car:'fa-car-side',
+  motorcycle:'fa-motorcycle',
+  truck:'fa-truck-front',
+  vehicle:'fa-truck-front',
+  animal:'fa-paw',
+  sensor:'fa-tower-broadcast',
+  sensor_event:'fa-tower-broadcast',
+  vandalism:'fa-triangle-exclamation',
+};
+const ic  = (label, extra='') => `<i class="fa-solid ${ICONS[String(label || '').toLowerCase()] || 'fa-triangle-exclamation'}${extra ? ` ${extra}` : ''}"></i>`;
+const tc  = t => t==='critical'?'#ef4444':t==='high'?'#f97316':t==='medium'?'#eab308':'#22c55e';
+const bc  = t => t==='critical'?'badge-crit':t==='high'?'badge-high':t==='medium'?'badge-med':'badge-low';
+const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const tv  = (v,fb='—') => v ? String(v).replace(/_/g,' ') : fb;
+const cloneJSON = (value, fallback) => { try { return JSON.parse(JSON.stringify(value)); } catch(_) { return fallback; } };
+const cloneCameraState = () => cloneJSON(OFFLINE_CAMERAS, []);
+const cloneSensorState = () => cloneJSON(EMPTY_SENSOR_SNAPSHOT, { connected:false, raw:{} });
+const currentCameraList = () => cameras.length ? cameras : cloneCameraState();
+const isSensorEvent = evt => ['sensor', 'sensor_event'].includes(String(evt?.category || evt?.label || '').toLowerCase());
+const isRecentEvent = (evt, seconds=25) => {
+  const ts = Number(evt?.ts || 0);
+  return !!ts && ((Date.now() / 1000) - ts) <= seconds;
+};
+
+function normaliseSensorSnapshot(snapshot={}){
+  const next = snapshot && typeof snapshot === 'object' ? snapshot : {};
+  return {
+    connected: !!next.connected,
+    status_text: next.status_text || (next.connected ? 'ESP32 OK' : 'OFFLINE'),
+    sound: Number(next.sound ?? next.raw?.sound ?? 0),
+    sound_state: next.sound_state || 'normal',
+    pir_nodes: Array.isArray(next.pir_nodes) && next.pir_nodes.length ? next.pir_nodes : cloneSensorState().pir_nodes,
+    vibration_nodes: Array.isArray(next.vibration_nodes) && next.vibration_nodes.length ? next.vibration_nodes : cloneSensorState().vibration_nodes,
+    raw: next.raw || { pir:0, vib:0, sound:0, connected:!!next.connected },
+  };
+}
+
+function updateSystemStatus(){
+  const pill = document.getElementById('sys-status-pill');
+  const dot = document.getElementById('sys-status-dot');
+  const label = document.getElementById('sys-status-label');
+  if(!pill || !dot || !label) return;
+
+  let accent = '#ef4444';
+  let text = 'BACKEND OFFLINE';
+  let background = 'rgba(239,68,68,.08)';
+  let border = 'rgba(239,68,68,.25)';
+
+  if(backendOnline && detectorMeta.available){
+    accent = '#22c55e';
+    text = 'BACKEND ONLINE';
+    background = 'rgba(34,197,94,.08)';
+    border = 'rgba(34,197,94,.25)';
+  } else if(backendOnline){
+    accent = '#f97316';
+    text = 'BACKEND ONLINE · DETECTOR IDLE';
+    background = 'rgba(249,115,22,.08)';
+    border = 'rgba(249,115,22,.25)';
+  }
+
+  pill.style.background = background;
+  pill.style.borderColor = border;
+  dot.style.background = accent;
+  dot.style.boxShadow = accent === '#22c55e' ? '0 0 8px rgba(34,197,94,.7)' : 'none';
+  label.style.color = accent;
+  label.textContent = text;
+}
+
+function resetDashboardToOfflineState(){
+  events = [];
+  cameras = cloneCameraState();
+  sensorSnapshot = cloneSensorState();
+  detectorMeta = { ...EMPTY_DETECTOR_META };
+  selIdx = 0;
+  focusedCameraId = '';
+  layoutMode = 0;
+  lastAlertsHash = '';
+  lastSensorsHash = '';
+  lastCamerasHash = '';
+  lastLiveFrameHash = '';
+  updateKPIs();
+  renderSensors(sensorSnapshot);
+  renderCameraStatusSidebar();
+  renderList();
+  renderStrip();
+  renderEmptyDetail();
+  renderLiveFrame();
+  updateSystemStatus();
+}
+
+/* ═══════════ CLOCK ═══════════ */
+function tickClock(){
+  const n=new Date(), M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('clock').textContent=n.toLocaleTimeString('en-GB');
+  document.getElementById('clock-date').textContent=`${n.getDate()} ${M[n.getMonth()]} ${n.getFullYear()}`;
+}
+setInterval(tickClock,1000); tickClock();
+
+/* ═══════════ SENSOR HUD ═══════════ */
+function renderSensors(snap={}){
+  const data = normaliseSensorSnapshot(snap);
+  const conn=data.connected;
+  const led=document.getElementById('node-led'), txt=document.getElementById('node-txt');
+  led.style.background=conn?'#22c55e':'#3d5070'; led.style.boxShadow=conn?'0 0 6px #22c55e':'none';
+  txt.textContent=data.status_text||'OFFLINE'; txt.style.color=conn?'#22c55e':'#3d5070';
+
+  const pNodes=data.pir_nodes;
+  document.getElementById('pir-grid').innerHTML=pNodes.map(p=>{
+    const state=(p.state||'offline').toLowerCase();
+    const isOffline=state==='offline';
+    const isTriggered=state==='triggered';
+    const boxClass=isOffline?'sensor-off':isTriggered?'sensor-trig':'sensor-ok';
+    const color=isOffline?'#d7d9dd':isTriggered?'#ef4444':'#22c55e';
+    return `<div class="rounded p-1 text-center ${boxClass}" style="border:1px solid;">
+      <div style="font-size:8.5px;color:#d7d9dd;font-family:'Share Tech Mono';">${esc(p.label)}</div>
+      <div style="font-size:11px;line-height:2.2;color:${color};">${ic('person')}</div>
+      <div class="flex justify-center gap-0.5 my-0.5">
+        ${[0,1].map(()=>`<div class="pir-dot ${isTriggered?'blink-red':''}" style="background:${color};line-height:2.2;"></div>`).join('')}
+      </div>
+      <div style="font-size:8.5px;line-height:3.2;letter-spacing:.15px;font-family:'Share Tech Mono';color:${color};">${isOffline?'OFF':isTriggered?'TRIG':'OK'}</div>
+    </div>`;
+  }).join('');
+
+  const vColors={triggered:'#ef4444',high:'#f97316',normal:'#22c55e',offline:'#3d5070'};
+  const vIcons={triggered:'fa-triangle-exclamation',high:'fa-wave-square',normal:'fa-wave-square',offline:'fa-power-off'};
+  const vNodes=data.vibration_nodes;
+  document.getElementById('vib-grid').innerHTML=vNodes.map(v=>{
+    const state=(v.state||'offline').toLowerCase();
+    const pc=state==='offline'?'sensor-off':state==='triggered'?'sensor-trig':state==='high'?'sensor-high':'sensor-ok';
+    return `<div class="rounded p-1 text-center ${pc}" style="border:1px solid;">
+      <div style="font-size:6.5px;line-height:3.2;color:#d7d9dd;font-family:'Share Tech Mono';">${esc(v.label)}</div>
+      <div style="font-size:12px;line-height:1.3;color:#757679;color:${vColors[state]||'#22c55e'};"><i class="fa-solid ${vIcons[state]||'fa-wave-square'}"></i></div>
+      <div style="font-size:5.5px;line-height:3.2;letter-spacing:.5px;font-family:'Share Tech Mono';color:${vColors[state]||'#22c55e'};">${state.toUpperCase()}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ═══════════ CAMERA STATUS SIDEBAR (compact — status only) ═══════════ */
+function renderCameraStatusSidebar(){
+  const cams = currentCameraList();
+  const el=document.getElementById('cam-status-list');
+  el.innerHTML=cams.map(cam=>{
+    const isOnline = String(cam.connection_label || '').toUpperCase() === 'ONLINE' || !!cam.is_live;
+    const isDetecting = !!cam.has_detection;
+    const ledColor = isDetecting ? '#ef4444' : isOnline ? '#22c55e' : '#3d5070';
+    const ledClass = isDetecting ? 'blink-red' : isOnline ? 'blink-grn' : '';
+    const tileClass = isDetecting ? 'detecting' : isOnline ? '' : 'offline';
+    const statusColor = isDetecting ? '#ef4444' : isOnline ? '#22c55e' : '#3d5070';
+    const iconColor = isDetecting ? '#ef4444' : isOnline ? '#60a5fa' : '#3d5070';
+    const primaryState = isOnline ? 'ONLINE' : 'OFFLINE';
+    const secondaryState = cam.status_label || (isDetecting ? 'LIVE DETECTING' : isOnline ? 'LIVE MONITORING' : 'NO SIGNAL');
+    return `<button type="button" class="cam-status-tile ${tileClass}" onclick="focusCamera('${esc(cam.camera_id)}')" title="${esc(cam.label)}" style="height:10px; width:80px;">
+      <div class="cam-status-top">
+        <div class="cam-status-icon" style="color:${iconColor};border-color:${isDetecting ? 'rgba(239,68,68,.35)' : isOnline ? 'rgba(59,130,246,.25)' : '#1a2840'};">
+          <i class="fa-solid fa-video"></i>
+        </div>
+        <span class="cam-status-dot ${ledClass}" style="background:${ledColor};box-shadow:${isDetecting ? '0 0 8px rgba(239,68,68,.7)' : isOnline ? '0 0 6px rgba(34,197,94,.6)' : 'none'};"></span>
+      </div>
+      <div style="min-width:0;">
+        <div style="font-size:8.5px;font-weight:700;color:#e8eef8;font-family:'Rajdhani';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(cam.label||`CAM ${cam.slot||''}`)}</div>
+        <div style="font-size:6px;font-family:'Share Tech Mono';color:${isOnline ? '#22c55e' : '#3d5070'};letter-spacing:.6px;margin-top:2px;">${primaryState}</div>
+        <div style="font-size:6px;font-family:'Share Tech Mono';color:${statusColor};letter-spacing:.6px;margin-top:1px;">${secondaryState}</div>
+      </div>
+    </button>`;
+  }).join('');
+}
+
+function latestSensorIncident(){
+  return events.find(evt => isSensorEvent(evt)) || null;
+}
+
+function sensorFrameTile(){
+  const snap = normaliseSensorSnapshot(sensorSnapshot);
+  const raw = snap.raw || {};
+  const sensorAlert = latestSensorIncident();
+  const vibrationActive = (snap.vibration_nodes || []).some(node => ['triggered', 'high'].includes((node.state || '').toLowerCase()));
+  const loudSound = ['high', 'critical'].includes(String(snap.sound_state || '').toLowerCase()) || Number(raw.sound || snap.sound || 0) >= 1200;
+  const active = backendOnline && (vibrationActive || loudSound || (sensorAlert && isRecentEvent(sensorAlert, 25)));
+  if(!active) return null;
+
+  const soundValue = Number(raw.sound || snap.sound || 0);
+  const threat = sensorAlert?.threat || (soundValue >= 2500 && vibrationActive ? 'critical' : vibrationActive ? 'high' : 'medium');
+  const chips = [];
+  if(raw.pir) chips.push('PIR');
+  if(raw.vib) chips.push('VIBRATION');
+  if(soundValue) chips.push(`SOUND ${soundValue}`);
+
+  return {
+    camera_id:'sensor-vandalism',
+    kind:'sensor',
+    label:'Sensor Alarm',
+    status_label:'SENSOR DETECTING',
+    badge:'VANDALISM',
+    threat,
+    has_detection:true,
+    is_live:true,
+    report_id:sensorAlert?.report_id || '',
+    summary:sensorAlert?.description || 'Hardware sensors indicate possible vandalism near protected infrastructure.',
+    chips,
+  };
+}
+
+function activeIncidentTiles(){
+  const tiles = currentCameraList()
+    .filter(cam => !!cam.source)
+    .sort((a, b) => {
+      const aScore = (a.has_detection ? 100 : 0) + (a.is_live ? 10 : 0);
+      const bScore = (b.has_detection ? 100 : 0) + (b.is_live ? 10 : 0);
+      return bScore - aScore || Number(a.slot || 0) - Number(b.slot || 0);
+    });
+  if(focusedCameraId){
+    const idx = tiles.findIndex(tile => String(tile.camera_id) === String(focusedCameraId));
+    if(idx > 0){
+      const [chosen] = tiles.splice(idx, 1);
+      tiles.unshift(chosen);
+    }
+  }
+  return tiles;
+}
+
+function liveFrameSignature(activeTiles){
+  return hashData({
+    backendOnline,
+    detectorAvailable: !!detectorMeta.available,
+    layoutMode,
+    focusedCameraId,
+    activeTiles: activeTiles.map(tile => ({
+      kind: tile.kind || 'camera',
+      camera_id: tile.camera_id,
+      source: tile.source || '',
+      render_mode: tile.render_mode || '',
+      threat: tile.threat || '',
+      status_label: tile.status_label || '',
+      badge: tile.badge || '',
+      overlay: tile.overlay || null,
+      report_id: tile.report_id || '',
+      summary: tile.summary || '',
+      chips: tile.chips || [],
+    })),
+  });
+}
+
+function focusedGridStyle(index, count){
+  if(index !== 0 || layoutMode === 0 || count < 2 || count > 4) return '';
+  if(layoutMode === 1) return 'grid-row:1 / span 2;';
+  if(layoutMode === 2) return 'grid-column:2;grid-row:1 / span 2;';
+  return '';
+}
+
+function applyGridLayout(grid, count){
+  if(layoutMode !== 0 && count > 1 && count <= 4){
+    grid.style.gridTemplateColumns = layoutMode === 1 ? '1.6fr 1fr' : '1fr 1.6fr';
+    grid.style.gridTemplateRows = '1fr 1fr';
+    return;
+  }
+  if(count <= 1){
+    grid.style.gridTemplateColumns = '1fr';
+    grid.style.gridTemplateRows = '1fr';
+    return;
+  }
+  if(count === 2){
+    grid.style.gridTemplateColumns = '1fr 1fr';
+    grid.style.gridTemplateRows = '1fr';
+    return;
+  }
+  if(count <= 4){
+    grid.style.gridTemplateColumns = '1fr 1fr';
+    grid.style.gridTemplateRows = '1fr 1fr';
+    return;
+  }
+  if(count <= 6){
+    grid.style.gridTemplateColumns = '1fr 1fr 1fr';
+    grid.style.gridTemplateRows = '1fr 1fr';
+    return;
+  }
+  const cols = Math.min(4, Math.ceil(Math.sqrt(count)));
+  const rows = Math.ceil(count / cols);
+  grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+  grid.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
+}
+
+function renderSensorIncidentTile(tile, gridStyle){
+  const thr = tile.threat || 'medium';
+  return `<div class="live-cam-cell" style="${gridStyle};background:radial-gradient(circle at top, rgba(239,68,68,.16), rgba(4,13,26,.98));" onclick="selectCamByCamera('sensor-vandalism')">
+    <div class="cam-tl">
+      <div class="glass-badge flex items-center gap-1" style="color:#ef4444;">
+        <span style="width:5px;height:5px;border-radius:50%;background:#ef4444;display:inline-block;"></span>SENSOR
+      </div>
+      <div class="glass-badge ${bc(thr)}">${esc(tile.badge || 'VANDALISM')}</div>
+    </div>
+    <div style="position:absolute;inset:0;padding:16px;display:flex;flex-direction:column;justify-content:center;gap:10px;z-index:2;">
+      <div style="font-size:32px;line-height:1;color:#ef4444;"><i class="fa-solid fa-tower-broadcast"></i></div>
+      <div class="font-head font-bold" style="font-size:14px;letter-spacing:1px;color:#e8eef8;">${esc(tile.label)}</div>
+      <div style="font-size:10px;line-height:1.6;color:#cbd5e1;max-width:92%;">${esc(tile.summary || 'Hardware sensors indicate possible vandalism.')}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;">
+        ${(tile.chips || ['ALERT']).map(chip => `<span class="glass-badge" style="color:${tc(thr)};">${esc(chip)}</span>`).join('')}
+      </div>
+    </div>
+    <div class="cam-br">
+      <div class="glass-badge" style="color:#e8eef8;"><i class="fa-solid fa-shield-halved" style="margin-right:4px;"></i>Sensor Fusion</div>
+      <div class="glass-badge" style="color:${tc(thr)};"><i class="fa-solid fa-triangle-exclamation" style="margin-right:4px;"></i>${esc((tile.status_label || 'ACTIVE').toUpperCase())}</div>
+    </div>
+  </div>`;
+}
+
+function renderCameraIncidentTile(cam, gridStyle){
+  const thr=cam.threat||'low';
+  const ovl=cam.overlay;
+  const src=cam.source||'';
+  const media = !src
+    ? `<div class="no-feed-placeholder" style="position:absolute;inset:0;background:#000;"><div style="font-size:26px;opacity:.15;"><i class="fa-solid fa-video-slash"></i></div><div style="font-family:'Share Tech Mono';font-size:9px;color:#3d5070;">NO STREAM AVAILABLE</div></div>`
+      : cam.render_mode === 'video'
+      ? `<video src="${esc(src)}" autoplay muted loop playsinline preload="auto" style="width:100%;height:100%;object-fit:cover;background:#000;display:block;"></video>`
+      : `<img src="${esc(src)}" style="width:100%;height:100%;object-fit:cover;background:#000;display:block;" alt="Live stream"/>`;
+  return `<div class="live-cam-cell" style="${gridStyle}" id="lcell-${esc(cam.camera_id)}" onclick="selectCamByCamera('${esc(cam.camera_id)}')">
+    ${media
+    }
+    <div class="cam-tl">
+      <div class="glass-badge flex items-center gap-1" style="color:#ef4444;">
+        <span style="width:5px;height:5px;border-radius:50%;background:#ef4444;display:inline-block;"></span>${cam.render_mode === 'video' ? 'PLAY' : 'LIVE'}
+      </div>
+      <div class="glass-badge ${bc(thr)}">${esc(cam.badge||'ALERT')}</div>
+    </div>
+    <div class="cam-br">
+      <div class="glass-badge" style="color:#e8eef8;"><i class="fa-solid fa-video" style="margin-right:4px;"></i>${esc(cam.label||`Cam ${cam.slot}`)}</div>
+      <div class="glass-badge" style="color:${tc(thr)};"><i class="fa-solid fa-triangle-exclamation" style="margin-right:4px;"></i>${esc((cam.status_label||thr).toUpperCase())}</div>
+    </div>
+    ${ovl?`<div style="position:absolute;top:${ovl.top}%;left:${ovl.left}%;width:${ovl.width}%;height:${ovl.height}%;border:2px solid ${tc(thr)};border-radius:3px;z-index:3;">
+      <div style="position:absolute;top:-13px;left:0;font-size:8px;color:${tc(thr)};font-family:'Share Tech Mono';white-space:nowrap;background:rgba(0,0,0,.75);padding:1px 4px;border-radius:2px;">${esc(ovl.label)}</div>
+    </div>`:''}
+  </div>`;
+}
+
+/* ═══════════ LIVE FRAME — dynamic camera grid ═══════════ */
+function renderLiveFrame(){
+  const activeTiles = activeIncidentTiles();
+  const grid  = document.getElementById('live-cam-grid');
+  const noFed = document.getElementById('no-feed-msg');
+  const lbl   = document.getElementById('active-feed-lbl');
+  const noFeedTitle = document.getElementById('no-feed-title');
+  const noFeedDetail = document.getElementById('no-feed-detail');
+  const liveFeedCount = activeTiles.length;
+  const detectionCount = activeTiles.filter(tile => !!tile.has_detection).length;
+
+  if(!backendOnline){
+    lbl.textContent = '🔌 CONNECTING...';
+    lbl.style.color = '#eab308';
+    noFeedTitle.textContent = 'BACKEND CONNECTING';
+    noFeedDetail.textContent = 'Attempting to connect to detection server...';
+  } else if(!detectorMeta.available){
+    lbl.textContent = '📹 NO CAMERAS';
+    lbl.style.color = '#f97316';
+    noFeedTitle.textContent = 'NO USB CAMERAS DETECTED';
+    noFeedDetail.textContent = 'Connect USB cameras to the computer. Detector will start automatically.'
+  } else {
+    lbl.textContent = liveFeedCount > 0 ? `${liveFeedCount} LIVE FEEDS` : 'WAITING FOR FEEDS';
+    lbl.style.color = detectionCount > 0 ? '#ef4444' : liveFeedCount > 0 ? '#22c55e' : '#eab308';
+    noFeedTitle.textContent = 'NO CAMERA STREAMS AVAILABLE';
+    noFeedDetail.textContent = 'Video files and live camera streams will appear here as soon as they are online.';
+  }
+
+  const frameHash = liveFrameSignature(activeTiles);
+  if(!activeTiles.length){
+    grid.style.display='none';
+    noFed.style.display='flex';
+    if(lastLiveFrameHash !== frameHash){
+      grid.innerHTML = '';
+      lastLiveFrameHash = frameHash;
+    }
+    return;
+  }
+  grid.style.display='grid';
+  noFed.style.display='none';
+
+  const n=activeTiles.length;
+  applyGridLayout(grid, n);
+  if(frameHash === lastLiveFrameHash) return;
+  lastLiveFrameHash = frameHash;
+  grid.innerHTML = activeTiles.map((tile, i)=>{
+    const gridStyle = focusedGridStyle(i, n);
+    return tile.kind === 'sensor'
+      ? renderSensorIncidentTile(tile, gridStyle)
+      : renderCameraIncidentTile(tile, gridStyle);
+  }).join('');
+}
+
+function focusCamera(camId){
+  focusedCameraId = String(camId);
+  renderLiveFrame();
+  const cam = currentCameraList().find(item => String(item.camera_id) === String(camId));
+  if(cam?.report_id){
+    const idx = events.findIndex(evt => evt.report_id === cam.report_id);
+    if(idx >= 0){ selEvt(idx); return; }
+  }
+  if(cam) showToast(`${cam.label}: ${cam.status_label || 'OFFLINE'}`);
+}
+
+function selectCamByCamera(camId){
+  if(String(camId) === 'sensor-vandalism'){
+    const idx = events.findIndex(evt => isSensorEvent(evt));
+    if(idx >= 0){ selEvt(idx); return; }
+    showToast('Sensor alarm active');
+    return;
+  }
+  focusedCameraId = String(camId);
+  const cam = currentCameraList().find(c => String(c.camera_id) === String(camId));
+  renderLiveFrame();
+  if(!cam) return;
+  if(cam.report_id){
+    const idx=events.findIndex(e=>e.report_id===cam.report_id);
+    if(idx>=0){ selEvt(idx); return; }
+  }
+  showToast(`Camera: ${cam.label}`);
+}
+
+function toggleLayout(){
+  const count = activeIncidentTiles().length;
+  if(count <= 1){
+    layoutMode = 0;
+    renderLiveFrame();
+    showToast('Only one live feed available');
+    return;
+  }
+  layoutMode=(layoutMode+1)%3;
+  renderLiveFrame();
+  showToast(`Layout: ${['Auto','Focus Left','Focus Right'][layoutMode]}`);
+}
+
+/* ═══════════ KPIs ═══════════ */
+function updateKPIs(){
+  const tot=events.length, crit=events.filter(a=>a.threat==='critical').length,
+        high=events.filter(a=>a.threat==='high').length,
+        per=events.reduce((s,a)=>s+(a.person_count||0),0),
+        vnd=events.filter(a=>(a.behaviour||'').includes('vandal')).length,
+        med=events.filter(a=>a.threat==='medium').length,
+        low=events.filter(a=>a.threat==='low').length;
+  document.getElementById('kpi-tot').textContent=tot;
+  document.getElementById('kpi-crit').textContent=crit;
+  document.getElementById('kpi-high').textContent=high;
+  document.getElementById('kpi-per').textContent=per;
+  document.getElementById('kpi-vnd').textContent=vnd;
+  document.getElementById('dh-ct').textContent=tot;
+  const setBar=(id,n)=>{ const e=document.getElementById(id); if(e) e.style.width=(tot?Math.round((n/tot)*100):0)+'%'; };
+  setBar('bar-crit',crit); setBar('bar-high',high); setBar('bar-med',med); setBar('bar-low',low);
+  ['crit','high','med','low'].forEach((k,i)=>{ const e=document.getElementById(`bar-${k}-n`); if(e) e.textContent=[crit,high,med,low][i]; });
+}
+
+/* ═══════════ FILTER ═══════════ */
+function filtered(){
+  const q=document.getElementById('q-s').value.toLowerCase();
+  const ft=document.getElementById('q-thr').value;
+  const fc=document.getElementById('q-cat').value;
+  return events.filter(a=>{
+    if(q&&!(a.label||'').includes(q)&&!(a.behaviour||'').includes(q)&&!(a.report_id||'').toLowerCase().includes(q)) return false;
+    if(ft&&a.threat!==ft) return false;
+    if(fc&&a.category!==fc&&a.label!==fc) return false;
+    return true;
+  });
+}
+
+/* ═══════════ DETECTION LIST ═══════════ */
+function renderList(){
+  const el=document.getElementById('dh-list'), d=filtered();
+  if(!d.length){
+    const msg = events.length ? 'No matches' : (backendOnline ? 'Awaiting detections…' : 'Backend offline — no live detections');
+    el.innerHTML=`<div style="color:#3d5070;font-size:9px;text-align:center;padding:18px;font-family:'Share Tech Mono';">${esc(msg)}</div>`;
+    return;
+  }
+  el.innerHTML=d.map(a=>{
+    const gi=events.indexOf(a), thr=a.threat||'low';
+    return `<div class="det-row flex items-center gap-1.5 px-2.5 py-1.5 cursor-pointer anim-in${gi===selIdx?' active':''}" style="border-bottom:1px solid #1a2840;" onclick="selEvt(${gi})">
+      <span style="font-size:12px;width:15px;text-align:center;flex-shrink:0;">${ic(a.label)}</span>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:9.5px;font-weight:600;text-transform:capitalize;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e8eef8;">${esc(tv(a.label))} — ${esc(tv(a.behaviour,'monitoring'))}</div>
+        <div style="font-size:7.5px;color:#3d5070;font-family:'Share Tech Mono';">${esc(a.time||'—')} · ${esc(a.report_id||'—')}</div>
+      </div>
+      <span class="rounded ${bc(thr)}" style="font-size:6.5px;font-family:'Share Tech Mono';padding:1px 4px;flex-shrink:0;">${thr.toUpperCase()}</span>
+    </div>`;
+  }).join('');
+}
+
+/* ═══════════ RECENT STRIP — with images ═══════════ */
+function renderStrip(){
+  const el=document.getElementById('recent-strip'), d=events.slice(0,5);
+  if(!d.length){
+    const msg = backendOnline ? 'No detections yet' : 'Backend offline';
+    el.innerHTML=`<div style="flex:1;text-align:center;color:#3d5070;font-size:8.5px;font-family:'Share Tech Mono';padding:8px 0;">${esc(msg)}</div>`;
+    return;
+  }
+  el.innerHTML=d.map((a,i)=>{
+    const thr=a.threat||'low', gi=events.indexOf(a), col=tc(thr);
+    const imgHtml = a.image
+      ? `<img src="${esc(a.image)}" alt="" style="width:100%;height:36px;object-fit:cover;display:block;background:#050b18;" onerror="this.style.display='none'"/>`
+      : `<div style="height:36px;display:flex;align-items:center;justify-content:center;background:#091120;font-size:16px;">${ic(a.label)}</div>`;
+    return `<div class="thumb-card${gi===selIdx?' selected':''}" style="border-bottom-color:${col};" onclick="selEvt(${gi})" title="${esc(tv(a.label))} — ${esc(a.time||'—')}">
+      ${imgHtml}
+      <div style="padding:3px 4px;">
+        <div style="font-size:6.5px;font-family:'Share Tech Mono';color:${col};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(tv(a.behaviour,'monitoring').toUpperCase())}</div>
+        <div style="font-size:6.5px;color:#3d5070;font-family:'Share Tech Mono';">${esc(a.time||'—')}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ═══════════ SELECT & DETAIL ═══════════ */
+function selEvt(i){ selIdx=i; renderList(); renderStrip(); renderDetail(i); }
+
+function renderDetail(i){
+  if(!events.length||i>=events.length){ renderEmptyDetail(); return; }
+  const a=events[i], thr=a.threat||'low', sr=a.sensor_raw||{}, loc=a.location||{};
+
+  // Threat
+  const tIco={critical:'fa-triangle-exclamation',high:'fa-fire',medium:'fa-bell',low:'fa-circle-info'};
+  const tLbl={critical:'CRITICAL THREAT',high:'HIGH THREAT',medium:'MEDIUM THREAT',low:'LOW THREAT'};
+  document.getElementById('r-threat').innerHTML=`
+    <div class="rounded-lg p-2.5 flex items-start gap-2 threat-${thr}" style="border-radius:7px;">
+      <span style="font-size:18px;flex-shrink:0;color:${tc(thr)};"><i class="fa-solid ${tIco[thr]||'fa-triangle-exclamation'}"></i></span>
+      <div>
+        <div class="font-head font-bold mb-1" style="font-size:11px;letter-spacing:.5px;color:${tc(thr)};">${tLbl[thr]||thr.toUpperCase()}</div>
+        <div style="font-size:9.5px;color:#8899bb;line-height:1.5;">${esc((a.description||'').slice(0,140))}${(a.description||'').length>140?'…':''}</div>
+      </div>
+    </div>
+    ${a.is_anomaly?`<div style="margin-top:5px;display:flex;align-items:center;gap:5px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:5px;padding:3px 8px;font-size:8px;color:#ef4444;font-family:'Share Tech Mono';"><i class="fa-solid fa-triangle-exclamation"></i><span>ANOMALY PATTERN DETECTED</span></div>`:''}`;
+
+  // Fields
+  document.getElementById('dd-id').textContent=a.report_id||'—';
+  document.getElementById('dd-obj').textContent=tv(a.label);
+  document.getElementById('dd-act').textContent=tv(a.behaviour);
+  document.getElementById('dd-conf').textContent=a.confidence?(a.confidence+'%'):'—';
+  document.getElementById('dd-time').textContent=a.time||'—';
+  const tEl=document.getElementById('dd-thr'); tEl.textContent=thr.toUpperCase(); tEl.style.color=tc(thr);
+  document.getElementById('dd-per').textContent=a.person_count??0;
+  const pEl=document.getElementById('dd-pir'); pEl.textContent=sr.pir?'TRIGGERED':'Clear'; pEl.style.color=sr.pir?'#ef4444':'#22c55e';
+  const vEl=document.getElementById('dd-vib'); vEl.textContent=sr.vib?'TRIGGERED':'Clear'; vEl.style.color=sr.vib?'#ef4444':'#22c55e';
+
+  // GPS
+  if(loc.lat!=null){
+    const lat=Number(loc.lat).toFixed(6), lon=Number(loc.lon||0).toFixed(6);
+    document.getElementById('gps-lat').textContent=`Lat: ${lat}`;
+    document.getElementById('gps-lon').textContent=`Lon: ${lon}`;
+    document.getElementById('gps-link').href=`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=17/${lat}/${lon}`;
+    const bb=`${(Number(lon)-.008).toFixed(4)}%2C${(Number(lat)-.008).toFixed(4)}%2C${(Number(lon)+.008).toFixed(4)}%2C${(Number(lat)+.008).toFixed(4)}`;
+    document.getElementById('map-frame').src=`https://www.openstreetmap.org/export/embed.html?bbox=${bb}&layer=mapnik&marker=${lat}%2C${lon}`;
+  } else {
+    document.getElementById('gps-lat').textContent='Lat: —';
+    document.getElementById('gps-lon').textContent='Lon: —';
+    document.getElementById('gps-link').href='#';
+  }
+  document.getElementById('gps-site').textContent=`Site: ${loc.site||'REG Site'}`;
+
+  // FUA
+  document.getElementById('fua-ctx').textContent=a.label?`(${tv(a.label)})`:'';
+
+  // Action log
+  const logs=a.action_logs||[];
+  const logPanel=document.getElementById('action-log-panel');
+  if(logs.length){
+    logPanel.style.display='';
+    document.getElementById('action-log-list').innerHTML=logs.map(l=>`
+      <div style="padding:4px 0;border-bottom:1px solid #1a2840;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <span style="color:#e8eef8;font-size:9.5px;">${esc(l.label||l.action)}</span>
+          <span style="font-size:7.5px;color:#3d5070;font-family:'Share Tech Mono';">${esc(l.timestamp||'')}</span>
+        </div>
+        ${l.note?`<div style="font-size:8px;color:#8899bb;margin-top:2px;">${esc(l.note)}</div>`:''}
+      </div>`).join('');
+  } else { logPanel.style.display='none'; }
+}
+
+function renderEmptyDetail(){
+  const msg = backendOnline
+    ? 'Select an event to view threat assessment.'
+    : 'Backend offline. Start Django with "python manage.py runserver" to load live incidents.';
+  document.getElementById('r-threat').innerHTML=`<div class="rounded-lg p-2.5 flex items-start gap-2 threat-low" style="border-radius:7px;"><span style="font-size:18px;color:#60a5fa;"><i class="fa-solid fa-shield-halved"></i></span><div style="color:#3d5070;font-size:10px;line-height:1.5;">${esc(msg)}</div></div>`;
+  ['dd-id','dd-obj','dd-act','dd-conf','dd-time','dd-per'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent='—'; });
+  document.getElementById('dd-thr').textContent='—'; document.getElementById('dd-thr').style.color='#8899bb';
+  document.getElementById('dd-pir').textContent='—'; document.getElementById('dd-pir').style.color='#8899bb';
+  document.getElementById('dd-vib').textContent='—'; document.getElementById('dd-vib').style.color='#8899bb';
+  document.getElementById('gps-lat').textContent='Lat: —';
+  document.getElementById('gps-lon').textContent='Lon: —';
+  document.getElementById('gps-site').textContent='Site: —';
+  document.getElementById('gps-link').href='#';
+  document.getElementById('fua-ctx').textContent='';
+  document.getElementById('action-log-panel').style.display='none';
+}
+
+/* ═══════════ ACTION POPUP ═══════════ */
+function openActionPopup(action){
+  const a=events[selIdx];
+  if(!a){ showToast('No incident selected'); return; }
+  pendingAction=action;
+  const cfg={
+    resolve:{ico:'<i class="fa-solid fa-circle-check"></i>',title:'Mark Resolved',desc:'Confirm incident resolved, no further action needed.',color:'#22c55e'},
+    followup:{ico:'<i class="fa-solid fa-binoculars"></i>',title:'Follow Up',desc:'Flag for continued monitoring by the security team.',color:'#60a5fa'},
+    cancel:{ico:'<i class="fa-solid fa-ban"></i>',title:'False Alarm',desc:'Mark as false alarm — logged for calibration.',color:'#f97316'},
+    dispatch:{ico:'<i class="fa-solid fa-shield-halved"></i>',title:'Dispatch Security',desc:'Send immediate security response team to location.',color:'#ef4444'},
+  };
+  const c=cfg[action]||cfg.resolve;
+  document.getElementById('ap-ico').innerHTML=c.ico;
+  document.getElementById('ap-ico').style.color=c.color;
+  document.getElementById('ap-title').textContent=c.title;
+  document.getElementById('ap-desc').textContent=c.desc;
+  document.getElementById('ap-confirm').style.background=c.color;
+  document.getElementById('ap-note').value='';
+  document.getElementById('ap-incident').innerHTML=a?`<b style="color:#e8eef8;">${esc(a.report_id)}</b> · ${esc(tv(a.label))} · <span style="color:${tc(a.threat||'low')};">${esc((a.threat||'').toUpperCase())}</span><br/><span style="font-size:8px;color:#3d5070;">${esc(a.time||'—')} — ${esc(((a.location||{}).site)||'Unknown site')}</span>`:'No incident selected.';
+  document.getElementById('action-popup').style.display='';
+}
+function closeActionPopup(){ document.getElementById('action-popup').style.display='none'; }
+async function confirmAction(){
+  const a=events[selIdx]; if(!a){ showToast('No incident selected'); return; }
+  if(!backendOnline){ showToast('Backend offline. Start Django with python manage.py runserver', 'high'); return; }
+  const note=document.getElementById('ap-note').value.trim();
+  try{
+    const res = await fetch('/incident-action/',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({report_id:a.report_id,action:pendingAction,note}),
+    });
+    if(!res.ok) throw new Error('Unable to save action');
+    const payload = await res.json();
+    a.action_logs = payload.action_logs || a.action_logs || [];
+    closeActionPopup();
+    renderDetail(selIdx);
+    if(isReportPopupOpen() && activeReportRange){
+      await generateReport(activeReportRange);
+    }
+    showToast(`Action "${pendingAction}" confirmed for ${a.report_id||'—'}`, 'low');
+  } catch(_){
+    showToast('Unable to save action while backend is unavailable', 'high');
+  }
+}
+
+/* ═══════════ REPORT MODAL ═══════════ */
+function reportPopupEls(){
+  const popup = document.getElementById('report-popup');
+  return {
+    popup,
+    selector: popup ? popup.querySelector('#report-selector-view') : null,
+    content: popup ? popup.querySelector('#report-content-view') : null,
+    title: popup ? popup.querySelector('#rm-title') : null,
+    body: popup ? popup.querySelector('#rm-body') : null,
+  };
+}
+
+function isReportPopupOpen(){
+  const popup = document.getElementById('report-popup');
+  return !!popup && popup.style.display !== 'none';
+}
+
+function openReportSelector(){
+  const { popup, selector, content } = reportPopupEls();
+  if(!popup || !selector || !content) return;
+  popup.style.display='';
+  selector.style.display='';
+  content.style.display='none';
+}
+function showReportSelector(){
+  const { popup, selector, content } = reportPopupEls();
+  if(!popup || !selector || !content) return;
+  activeReportRange = '';
+  popup.style.display='';
+  selector.style.display='';
+  content.style.display='none';
+}
+function closeReportModal(){
+  const { popup } = reportPopupEls();
+  if(!popup) return;
+  popup.style.display='none';
+  activeReportRange = '';
+}
+
+function mergeLocalActionLogs(reportData){
+  if(!reportData || !Array.isArray(reportData.incidents)) return reportData;
+  const actionMap = new Map(
+    events
+      .filter(evt => evt && evt.report_id)
+      .map(evt => [String(evt.report_id), Array.isArray(evt.action_logs) ? evt.action_logs : []])
+  );
+  return {
+    ...reportData,
+    incidents: reportData.incidents.map(incident => {
+      const incidentKey = String(incident?.report_id || '');
+      const localLogs = incidentKey ? actionMap.get(incidentKey) : null;
+      return localLogs && localLogs.length ? { ...incident, action_logs: localLogs } : incident;
+    }),
+  };
+}
+
+async function generateReport(range){
+  const { popup, selector, content, title, body } = reportPopupEls();
+  if(!popup || !selector || !content || !title || !body) return;
+  activeReportRange = range;
+  popup.style.display='';
+  selector.style.display='none';
+  content.style.display='';
+  const rLabels={day:'Daily Report — Last 24 Hours',week:'Weekly Report — Last 7 Days',month:'Monthly Report — Last 30 Days',year:'Annual Report — Last 365 Days'};
+  title.textContent=`REG SOC · ${rLabels[range]||'Incident Report'}`;
+  body.innerHTML=`<div style="text-align:center;color:#3d5070;padding:30px;font-family:'Share Tech Mono';">Loading report data…</div>`;
+
+  let data=null;
+  try{ const r=await fetch(`/report-summary/?range=${range}`); if(r.ok) data=await r.json(); } catch(_){}
+
+  // If no backend, build from local events
+  if(!data){ data=buildLocalReport(range, events); }
+  data = mergeLocalActionLogs(data);
+
+  renderReport(data, range);
+}
+
+function buildLocalReport(range, evts){
+  const now=new Date();
+  const labels={day:'Daily',week:'Weekly',month:'Monthly',year:'Annual'};
+  // Local fallback uses whatever incidents are currently loaded in the UI.
+  const filtered=evts;
+  const crit=filtered.filter(a=>a.threat==='critical').length;
+  const high=filtered.filter(a=>a.threat==='high').length;
+  const med=filtered.filter(a=>a.threat==='medium').length;
+  const low=filtered.filter(a=>a.threat==='low').length;
+  const sites={};
+  filtered.forEach(a=>{const s=(a.location||{}).site||'Unknown'; if(!sites[s]) sites[s]={site:s,incidents:0,critical:0,high:0,medium:0,low:0,persons:0,vehicles:0}; sites[s].incidents++; sites[s][a.threat||'low']++; sites[s].persons+=(a.person_count||0); sites[s].vehicles+=(a.vehicle_count||0);});
+  return {
+    range,range_label:labels[range],generated_at:now.toLocaleString('en-GB'),generated_date:now.toLocaleDateString('en-GB'),
+    summary:{total_incidents:filtered.length,critical:crit,high,medium:med,low},
+    threat_stats:[{key:'critical',label:'Critical',value:crit,color:'#ef4444'},{key:'high',label:'High',value:high,color:'#f97316'},{key:'medium',label:'Medium',value:med,color:'#eab308'},{key:'low',label:'Low',value:low,color:'#22c55e'}],
+    site_stats:Object.values(sites),
+    incidents:filtered.map(a=>({...a,location:a.location||{}})),
+  };
+}
+
+function renderReport(d, range){
+  const s=d.summary||{};
+  const tot=s.total_incidents||0;
+  const barW=(n)=>tot?Math.round((n/tot)*100):0;
+
+  let html=`
+    <!-- Report Header -->
+    <div style="display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid #1a2840;">
+      <div>
+        <div class="font-head font-bold" style="font-size:20px;color:#e8eef8;letter-spacing:1px;">RWANDA ENERGY GROUP</div>
+        <div style="font-size:9px;color:#3d5070;font-family:'Share Tech Mono';letter-spacing:2px;margin-top:2px;">POWER INFRASTRUCTURE · SECURITY OPERATIONS CENTER</div>
+        <div style="font-size:12px;color:#8899bb;margin-top:6px;">${esc(d.range_label||'')} Incident Report</div>
+      </div>
+      <div style="text-align:left;">
+        <div style="font-size:9px;color:#3d5070;font-family:'Share Tech Mono';">GENERATED</div>
+        <div style="font-size:11px;color:#e8eef8;font-family:'Share Tech Mono';">${esc(d.generated_at||'—')}</div>
+        <div style="margin-top:6px;padding:2px 8px;border-radius:4px;font-size:9px;background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);color:#ef4444;font-family:'Share Tech Mono';display:inline-block;">CONFIDENTIAL</div>
+      </div>
+    </div>
+
+    <!-- Summary KPIs -->
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px;">
+      ${[['TOTAL',tot,'#e8eef8'],['CRITICAL',s.critical||0,'#ef4444'],['HIGH',s.high||0,'#f97316'],['MEDIUM',s.medium||0,'#eab308'],['LOW',s.low||0,'#22c55e']].map(([k,v,c])=>`
+        <div style="background:#050b18;border:1px solid #1a2840;border-radius:8px;padding:10px;text-align:center;">
+          <div style="font-size:7.5px;color:#3d5070;font-family:'Share Tech Mono';letter-spacing:1px;margin-bottom:4px;">${k}</div>
+          <div class="font-head font-black" style="font-size:24px;line-height:1;color:${c};">${v}</div>
+          <div style="font-size:7px;color:#3d5070;font-family:'Share Tech Mono';">INCIDENTS</div>
+        </div>`).join('')}
+    </div>
+
+    <!-- Threat Distribution Bar -->
+    <div style="background:#050b18;border:1px solid #1a2840;border-radius:8px;padding:12px;margin-bottom:14px;">
+      <div style="font-size:8px;color:#3d5070;font-family:'Share Tech Mono';letter-spacing:1.5px;margin-bottom:10px;">THREAT LEVEL DISTRIBUTION</div>
+      <div style="display:flex;gap:3px;height:18px;border-radius:5px;overflow:hidden;margin-bottom:8px;">
+        ${(d.threat_stats||[]).map(t=>`<div style="width:${barW(t.value)}%;background:${t.color};transition:width .5s;" title="${t.label}: ${t.value}"></div>`).join('')}
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        ${(d.threat_stats||[]).map(t=>`<div style="display:flex;align-items:center;gap:5px;"><div style="width:8px;height:8px;border-radius:2px;background:${t.color};flex-shrink:0;"></div><span style="font-size:9px;color:#8899bb;">${t.label}: <b style="color:${t.color};">${t.value}</b></span></div>`).join('')}
+      </div>
+    </div>`;
+
+  // Site breakdown
+  if((d.site_stats||[]).length){
+    html+=`<div style="background:#050b18;border:1px solid #1a2840;border-radius:8px;padding:12px;margin-bottom:14px;">
+      <div style="font-size:8px;color:#3d5070;font-family:'Share Tech Mono';letter-spacing:1.5px;margin-bottom:10px;">INCIDENTS BY SITE</div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:10px;">
+          <thead><tr style="border-bottom:1px solid #1a2840;">
+            <th style="text-align:left;padding:4px 8px;color:#3d5070;font-family:'Share Tech Mono';font-size:8px;font-weight:400;">SITE</th>
+            <th style="text-align:center;padding:4px 8px;color:#3d5070;font-family:'Share Tech Mono';font-size:8px;font-weight:400;">TOTAL</th>
+            <th style="text-align:center;padding:4px 8px;color:#ef4444;font-family:'Share Tech Mono';font-size:8px;font-weight:400;">CRIT</th>
+            <th style="text-align:center;padding:4px 8px;color:#f97316;font-family:'Share Tech Mono';font-size:8px;font-weight:400;">HIGH</th>
+            <th style="text-align:center;padding:4px 8px;color:#eab308;font-family:'Share Tech Mono';font-size:8px;font-weight:400;">MED</th>
+            <th style="text-align:center;padding:4px 8px;color:#22c55e;font-family:'Share Tech Mono';font-size:8px;font-weight:400;">LOW</th>
+            <th style="text-align:center;padding:4px 8px;color:#3d5070;font-family:'Share Tech Mono';font-size:8px;font-weight:400;">PERSONS</th>
+          </tr></thead>
+          <tbody>${(d.site_stats||[]).map(ss=>`<tr style="border-bottom:1px solid #1a2840;">
+            <td style="padding:5px 8px;color:#e8eef8;font-weight:600;">${esc(ss.site)}</td>
+            <td style="padding:5px 8px;text-align:center;color:#e8eef8;font-family:'Share Tech Mono';">${ss.incidents}</td>
+            <td style="padding:5px 8px;text-align:center;color:#ef4444;font-family:'Share Tech Mono';">${ss.critical||0}</td>
+            <td style="padding:5px 8px;text-align:center;color:#f97316;font-family:'Share Tech Mono';">${ss.high||0}</td>
+            <td style="padding:5px 8px;text-align:center;color:#eab308;font-family:'Share Tech Mono';">${ss.medium||0}</td>
+            <td style="padding:5px 8px;text-align:center;color:#22c55e;font-family:'Share Tech Mono';">${ss.low||0}</td>
+            <td style="padding:5px 8px;text-align:center;color:#8899bb;font-family:'Share Tech Mono';">${ss.persons||0}</td>
+          </tr>`).join('')}</tbody>
+        </table>
+      </div>
+    </div>`;
+  }
+
+  // Per-incident detail section
+  const incidents=d.incidents||[];
+  if(incidents.length){
+    html+=`<div style="font-size:8px;color:#3d5070;font-family:'Share Tech Mono';letter-spacing:1.5px;margin-bottom:10px;padding-top:4px;border-top:1px solid #1a2840;">DETAILED INCIDENT LOG (${incidents.length} INCIDENTS)</div>`;
+    html+=incidents.map((a,idx)=>{
+      const thr=a.threat||'low', sr=a.sensor_raw||{}, loc=a.location||{}, acts=a.actions||[], ev=a.evidence||[], rk=a.risk_factors||[], logs=a.action_logs||[];
+      return `<div style="background:#050b18;border:1px solid #1a2840;border-left:3px solid ${tc(thr)};border-radius:8px;padding:12px;margin-bottom:10px;page-break-inside:avoid;">
+        <!-- Incident header -->
+        <div style="display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:8px;">
+          <div>
+            <span class="font-head font-bold" style="font-size:13px;color:${tc(thr)};letter-spacing:1px;">${esc(a.report_id||'—')}</span>
+            <span class="rounded ${bc(thr)}" style="margin-left:8px;font-size:8px;padding:1px 6px;font-family:'Share Tech Mono';">${thr.toUpperCase()}</span>
+            ${a.is_anomaly?`<span style="margin-left:6px;padding:1px 6px;border-radius:4px;font-size:8px;background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.35);color:#ef4444;font-family:'Share Tech Mono';"><i class="fa-solid fa-triangle-exclamation" style="margin-right:4px;"></i>ANOMALY</span>`:''}
+          </div>
+          <div style="font-size:9px;color:#3d5070;font-family:'Share Tech Mono';">${esc(a.time||'—')}<br/>${esc(loc.site||'REG Site')}</div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:8px;">
+          <!-- Left: details + sensor -->
+          <div>
+            <div style="font-size:8px;color:#3d5070;font-family:'Share Tech Mono';margin-bottom:5px;">DETECTION INFO</div>
+            ${[['Object',tv(a.label)],['Activity',tv(a.behaviour)],['Confidence',a.confidence?a.confidence+'%':'—'],['Persons',a.person_count||0],['Vehicles',a.vehicle_count||0],['GPS',loc.lat?`${Number(loc.lat).toFixed(5)}, ${Number(loc.lon||0).toFixed(5)}`:'—']].map(([k,v])=>`<div style="display:flex;gap:6px;margin-bottom:2px;"><span style="font-size:9px;color:#3d5070;min-width:64px;">${k}</span><span style="font-size:9px;color:#e8eef8;font-family:'Share Tech Mono';">${esc(v)}</span></div>`).join('')}
+            <div style="font-size:8px;color:#3d5070;font-family:'Share Tech Mono';margin:6px 0 4px;">SENSOR DATA</div>
+            ${[['PIR',sr.pir?'TRIGGERED':'Clear'],['Vibration',sr.vib?'TRIGGERED':'Clear'],['Sound ADC',`${sr.sound||0}/4095`]].map(([k,v])=>`<div style="display:flex;gap:6px;margin-bottom:2px;"><span style="font-size:9px;color:#3d5070;min-width:64px;">${k}</span><span style="font-size:9px;font-family:'Share Tech Mono';color:${v==='TRIGGERED'?'#ef4444':'#22c55e'};">${esc(v)}</span></div>`).join('')}
+          </div>
+          <!-- Right: image -->
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            ${a.image?`<div style="font-size:8px;color:#3d5070;font-family:'Share Tech Mono';margin-bottom:4px;">CAPTURED IMAGE</div><img src="${esc(a.image)}" alt="Evidence" style="width:100%;max-height:100px;object-fit:cover;border-radius:6px;border:1px solid #1a2840;background:#000;" onerror="this.parentElement.innerHTML='<div style=color:#3d5070;font-size:8px;font-family:Share Tech Mono;padding:8px>No image</div>'"/>`:`<div style="display:flex;align-items:center;justify-content:center;height:80px;border:1px dashed #1a2840;border-radius:6px;color:#3d5070;font-size:9px;font-family:'Share Tech Mono';">No image captured</div>`}
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div style="background:#091120;border:1px solid #1a2840;border-radius:5px;padding:8px;margin-bottom:7px;font-size:10px;color:#8899bb;line-height:1.6;">${esc(a.description||'No description.')}</div>
+
+        <!-- Evidence & Actions -->
+        <div style="display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:7px;">
+          ${ev.length?`<div>
+            <div style="font-size:8px;color:#3d5070;font-family:'Share Tech Mono';margin-bottom:4px;">EVIDENCE</div>
+            ${ev.map(e=>`<div style="font-size:9px;color:#8899bb;padding:1px 0;border-bottom:1px solid #1a2840;">▸ ${esc(e)}</div>`).join('')}
+          </div>`:'<div></div>'}
+          ${rk.length?`<div>
+            <div style="font-size:8px;color:#3d5070;font-family:'Share Tech Mono';margin-bottom:4px;">RISK FACTORS</div>
+            ${rk.map(r=>`<div style="font-size:9px;color:#f97316;padding:1px 0;border-bottom:1px solid #1a2840;">! ${esc(r)}</div>`).join('')}
+          </div>`:'<div></div>'}
+        </div>
+
+        ${acts.length?`<div style="margin-bottom:7px;">
+          <div style="font-size:8px;color:#3d5070;font-family:'Share Tech Mono';margin-bottom:4px;">RECOMMENDED ACTIONS</div>
+          ${acts.map((ac,j)=>`<div style="font-size:9px;color:#60a5fa;padding:2px 6px;margin-bottom:2px;background:#091120;border-radius:3px;">${j+1}. ${esc(ac)}</div>`).join('')}
+        </div>`:''}
+
+        ${logs.length?`<div>
+          <div style="font-size:8px;color:#3d5070;font-family:'Share Tech Mono';margin-bottom:4px;">ACTIONS TAKEN BY OPERATOR</div>
+          ${logs.map(l=>`<div style="font-size:9px;padding:5px 6px;margin-bottom:4px;background:#091120;border-radius:3px;display:grid;gap:2px;"><span style="color:#22c55e;">${esc(l.label||l.action)}</span>${l.note?`<span style="color:#8899bb;">${esc(l.note)}</span>`:''}${l.timestamp?`<span style="color:#3d5070;font-family:'Share Tech Mono';font-size:8px;">${esc(l.timestamp)}</span>`:''}</div>` ).join('')}
+        </div>`:''}
+      </div>`;
+    }).join('');
+  }
+
+  html+=`<div style="margin-top:20px;padding-top:12px;border-top:1px solid #1a2840;display:flex;align-items:center;justify-content:space-between;">
+    <div style="font-size:8px;color:#3d5070;font-family:'Share Tech Mono';">REG-SOC · Rwanda Energy Group · Confidential</div>
+    <div style="font-size:8px;color:#3d5070;font-family:'Share Tech Mono';">Generated: ${esc(new Date().toLocaleString('en-GB'))}</div>
+  </div>`;
+
+  const { body } = reportPopupEls();
+  if(body) body.innerHTML=html;
+}
+
+/* ═══════════ MISC ACTIONS ═══════════ */
+function exportJSON(){ const b=new Blob([JSON.stringify(events,null,2)],{type:'application/json'}); const l=document.createElement('a'); l.href=URL.createObjectURL(b); l.download=`reg_alerts_${new Date().toISOString().slice(0,10)}.json`; l.click(); showToast(`Exported ${events.length} alerts`); }
+function dlImg(){ const a=events[selIdx]; if(!a||!a.image){ showToast('No image for this event'); return; } const l=document.createElement('a'); l.href=a.image; l.download=`${a.report_id||'incident'}.jpg`; l.click(); }
+function clearAll(){ if(!confirm('Clear all local alerts?')) return; events=[]; selIdx=0; updateKPIs(); renderList(); renderStrip(); renderEmptyDetail(); renderLiveFrame(); showToast('All alerts cleared'); }
+
+/* ═══════════ TOAST ═══════════ */
+let _tt;
+function showToast(msg,lvl=''){
+  const el=document.getElementById('toast');
+  el.innerHTML=msg; el.style.transform='none'; el.style.opacity='1';
+  el.style.borderColor=lvl==='critical'?'rgba(239,68,68,.5)':lvl==='high'?'rgba(249,115,22,.4)':'#1a2840';
+  el.style.background=lvl==='critical'?'rgba(239,68,68,.12)':lvl==='high'?'rgba(249,115,22,.1)':'#0e1a2e';
+  clearTimeout(_tt); _tt=setTimeout(()=>{ el.style.transform='translateY(50px)'; el.style.opacity='0'; },3800);
+}
+
+/* ═══════════ KEYBOARD ═══════════ */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){ closeActionPopup(); closeReportModal(); }
+  if(e.key==='ArrowLeft'){ e.preventDefault(); if(events.length){ selIdx=(selIdx-1+events.length)%events.length; selEvt(selIdx); } }
+  if(e.key==='ArrowRight'){ e.preventDefault(); if(events.length){ selIdx=(selIdx+1)%events.length; selEvt(selIdx); } }
+  if((e.key==='r'||e.key==='R')&&!e.ctrlKey){ e.preventDefault(); openReportSelector(); }
+});
+
+/* ═══════════ BACKEND FETCH WITH SMART POLLING ═══════════ */
+let lastAlertsHash = '';
+let lastSensorsHash = '';
+let lastCamerasHash = '';
+let lastLiveFrameHash = '';
+
+function hashData(data) {
+  const payload = JSON.stringify(data ?? null);
+  return payload.split('').reduce((a,b)=>{a=((a<<5)-a)+b.charCodeAt(0);return a&a},0).toString(36);
+}
+
+function handleBackendFailure(){
+  backendFailureCount += 1;
+  if(backendFailureCount < 5) return;  // Give more time before marking offline
+  const wasOnline = backendOnline;
+  backendOnline = false;
+  resetDashboardToOfflineState();
+  if(wasOnline) showToast('Backend disconnected - attempting reconnection...', 'high');
+}
+
+function handleBackendSuccess(meta){
+  backendFailureCount = 0;
+  const wasOffline = !backendOnline;
+  backendOnline = true;
+  detectorMeta = meta || { ...EMPTY_DETECTOR_META, available: true };
+  updateSystemStatus();
+  if(wasOffline) showToast('✓ Backend connection restored', 'low');
+}
+
+async function fetchDashboardSmart(){
+  try{
+    const r=await fetch('/dashboard-data/',{cache:'no-store',timeout:5000});
+    if(!r.ok) throw new Error(`HTTP ${r.status}`);
+    const d=await r.json();
+    handleBackendSuccess(d.detector || {available:true});
+
+    const nextAlerts = Array.isArray(d.alerts) ? d.alerts : [];
+    const nextSensors = normaliseSensorSnapshot(d.sensors || cloneSensorState());
+    const nextCameras = Array.isArray(d.cameras) && d.cameras.length ? d.cameras : cloneCameraState();
+
+    const alertsHash = hashData(nextAlerts);
+    const sensorsHash = hashData(nextSensors);
+    const camerasHash = hashData(nextCameras);
+    const prevId=events[selIdx]?.report_id;
+
+    if(alertsHash !== lastAlertsHash){
+      lastAlertsHash = alertsHash;
+      events = nextAlerts;
+      updateKPIs();
+      renderList();
+      renderStrip();
+    }
+
+    if(camerasHash !== lastCamerasHash){
+      lastCamerasHash = camerasHash;
+      cameras = nextCameras;
+      if(focusedCameraId && !cameras.some(cam => String(cam.camera_id) === String(focusedCameraId))){
+        focusedCameraId = '';
+      }
+      renderCameraStatusSidebar();
+    }
+
+    if(sensorsHash !== lastSensorsHash){
+      lastSensorsHash = sensorsHash;
+      sensorSnapshot = nextSensors;
+      renderSensors(sensorSnapshot);
+    } else {
+      sensorSnapshot = nextSensors;
+    }
+
+    if(events.length){
+      const ni=prevId?events.findIndex(e=>e.report_id===prevId):0;
+      selIdx=ni>=0?ni:0;
+      renderDetail(selIdx);
+    } else {
+      renderEmptyDetail();
+    }
+
+    renderLiveFrame();
+  } catch(_){
+    handleBackendFailure();
+  }
+}
+
+async function fetchSensorsSmart(){
+  try{
+    const r=await fetch('/sensors/snapshot/',{cache:'no-store'});
+    if(!r.ok) throw new Error(`HTTP ${r.status}`);
+    const d=await r.json();
+    handleBackendSuccess(detectorMeta);
+    const nextSensors = normaliseSensorSnapshot(d.snapshot || cloneSensorState());
+    const hash = hashData(nextSensors);
+
+    if(hash !== lastSensorsHash){
+      lastSensorsHash = hash;
+      sensorSnapshot = nextSensors;
+      renderSensors(sensorSnapshot);
+      renderLiveFrame();
+    } else {
+      sensorSnapshot = nextSensors;
+    }
+  } catch(_){
+    handleBackendFailure();
+  }
+}
+
+// Original functions kept for backwards compatibility
+async function fetchDashboard(){
+  return fetchDashboardSmart();
+}
+
+async function fetchSensors(){
+  return fetchSensorsSmart();
+}
+
+/* ═══════════ BOOT ═══════════ */
+resetDashboardToOfflineState();
+fetchDashboard();
+fetchSensors();
+
+// Poll backend with optimized intervals (reduced load + better performance)
+setInterval(fetchDashboard, 800);   // Poll dashboard data every 0.8s
+setInterval(fetchSensors, 1000);     // Poll sensor state every 1.0s
+</script>
+</body>
+</html>
